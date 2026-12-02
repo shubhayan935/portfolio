@@ -92,10 +92,10 @@ export function ArchitectureDiagram() {
   return (
     <Figure
       label="Figure 1"
-      title="System architecture"
+      title="Post-training & execution loop"
       caption={
         <>
-          The model never synthesizes audio samples. It hears 16 kHz cue snippets alongside structural section cards and emits a structured <code>CDJProgram</code>; the harness executes the signal processing deterministically and scores the rendered stereo mix.
+          Each GRPO step samples a group of candidate <code>CDJProgram</code> plans conditioned on raw 16 kHz <code>DmelChunk</code> cue snippets, renders every rollout through the deterministic CDJ environment in parallel, scores the actual audio, and updates the LoRA policy via importance-sampled policy gradients.
         </>
       }
     >
@@ -115,34 +115,34 @@ export function ArchitectureDiagram() {
             </marker>
           </defs>
 
-          <Region y={4} h={120} title="Perception & planning" note="probabilistic · the model's ears and taste" />
-          <Node x={32} y={42} w={190} h={68} title="MIR & phrase analyzer" lines={["Beat grid · bar-1 phrase phase", "6-label TrackSection timeline"]} />
-          <Node x={246} y={42} w={206} h={68} title="Audio-native prompt" lines={["16 kHz WAV cue clips (DmelChunk)", "Deck A exit + Deck B entry cards"]} />
-          <Node x={476} y={42} w={244} h={68} title="Inkling-Small · Tinker LoRA" lines={["One-shot JSON mix plan at T = 0", "cues · stem timing · loops · exit FX"]} accent />
+          <Region y={4} h={120} title="Policy · audio-native LoRA" note="probabilistic · ears and taste" />
+          <Node x={32} y={42} w={190} h={68} title="State representation" lines={["Beat grid · bar-1 phrase phase", "6-label TrackSection timeline"]} />
+          <Node x={246} y={42} w={206} h={68} title="Multimodal prompt" lines={["16 kHz WAV cue clips (DmelChunk)", "Deck A exit + Deck B entry cards"]} />
+          <Node x={476} y={42} w={244} h={68} title="Inkling-Small · Tinker LoRA" lines={["G = 4 rollouts at T = 0.85 (train)", "One-shot JSON at T = 0 (eval)"]} accent />
           <line x1="222" y1="76" x2="244" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
           <line x1="452" y1="76" x2="474" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
 
           <line x1="598" y1="110" x2="598" y2="148" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
-          <text x="606" y="136" fill={MUTED} fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace">CDJProgram</text>
+          <text x="606" y="136" fill={MUTED} fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace">action · CDJProgram</text>
 
-          <Region y={150} h={124} title="Deterministic CDJ harness" note="no generated audio" />
+          <Region y={150} h={124} title="Deterministic RL environment" note="CDJ harness · zero generated audio" />
           <Node x={32} y={188} w={156} h={70} title="1 · Sync & lock" lines={["WSOLA tempo stretch", "Sub-160 Hz kick phase lock"]} />
           <Node x={208} y={188} w={166} h={70} title="2 · Stem separation" lines={["Demucs htdemucs, 4 stems", "3-band drum split"]} />
           <Node x={394} y={188} w={160} h={70} title="3 · DSL compiler" lines={["6-stem cosine keyframes", "Loops 16 → 8 → 4 · StemFX"]} />
-          <Node x={574} y={188} w={146} h={70} title="4 · Master render" lines={["44.1 kHz stereo WAV", "LUFS norm + limiter"]} />
+          <Node x={574} y={188} w={146} h={70} title="4 · Audio rollout" lines={["22 kHz train · 44.1 kHz eval", "LUFS norm + limiter"]} />
           {[188, 374, 554].map((x) => (
             <line key={x} x1={x} y1="223" x2={x + 18} y2="223" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
           ))}
 
           <line x1="376" y1="274" x2="376" y2="302" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
-          <text x="384" y="292" fill={MUTED} fontSize="10.5">rendered stereo mix</text>
+          <text x="384" y="292" fill={MUTED} fontSize="10.5">rendered audio rollout</text>
 
-          <Region y={304} h={96} title="Verifiable reward" note="GRPO training loop" />
+          <Region y={304} h={96} title="Verifiable reward" note="0.50 DSP QA + 0.30 compat + 0.20 craft" />
           <Node x={32} y={338} w={334} h={50} title="Technical DSP verifier" lines={["Beat drift · phrase lock · LUFS jump · bass and vocal clash"]} />
           <Node x={386} y={338} w={334} h={50} title="Psychoacoustic mix critic" lines={["Plomp-Levelt roughness · cross-chroma clash · Bark masking"]} />
 
           <path d="M 720 363 L 758 363 Q 764 363 764 357 L 764 82 Q 764 76 758 76 L 722 76" fill="none" stroke={ACCENT} strokeWidth="1.25" strokeDasharray="4 3" markerEnd="url(#jd-arrow-accent)" />
-          <text x="756" y="292" textAnchor="end" fill={ACCENT} fontSize="10.5">reward ∈ [0, 1] → LoRA update</text>
+          <text x="756" y="292" textAnchor="end" fill={ACCENT} fontSize="10.5">group advantages → importance sampling</text>
         </svg>
       </div>
     </Figure>
@@ -212,11 +212,11 @@ export function StemAutomationDiagram() {
   return (
     <Figure
       label="Figure 2"
-      title="A compiled 32-beat CDJProgram"
-      aside={<Tabs value={tab} onChange={setTab} options={[{ id: "curves", label: "Stem curves" }, { id: "json", label: "Model output" }]} />}
+      title="Action space: a compiled 32-beat CDJProgram"
+      aside={<Tabs value={tab} onChange={setTab} options={[{ id: "curves", label: "Stem curves" }, { id: "json", label: "Policy output" }]} />}
       caption={
         <>
-          Instead of fading two full-spectrum tracks on top of each other, the harness compiles the model&apos;s JSON into cosine-eased per-stem keyframes: hats glide first, claps morph across bars 3–5, and the sub-180 Hz kick and bass swap on the beat-16 downbeat while Deck A loops and exits through a beat-synced high-pass echo.
+          Instead of predicting waveforms or a single volume fader, the policy outputs a compact JSON program that the environment compiles into cosine-eased per-stem keyframes: hats glide first, claps morph across bars 3–5, and the sub-180 Hz kick and bass swap on the beat-16 downbeat while Deck A loops and exits through a beat-synced high-pass echo.
         </>
       }
     >
@@ -317,7 +317,7 @@ function Cell({ v, ours }: { v: string; ours?: boolean }) {
 export function ExternalBenchmarkTable() {
   return (
     <Figure
-      label="Table 2"
+      label="Table 3"
       title="JDAWGINATOR vs. Apple Music AutoMix vs. Spotify"
       aside={<span className="text-[12px] text-white/40">Scores pending final run</span>}
       caption={
@@ -354,6 +354,81 @@ export function ExternalBenchmarkTable() {
   )
 }
 
+const POST_TRAINING_RUNS = [
+  {
+    run: "Step A · Text-only GRPO",
+    model: "Inkling-2-Mini · sections only",
+    budget: "10 steps · 160 rollouts",
+    reward: "0.794 → 0.858",
+    rewardNote: "peak 0.968",
+    qa: "0.787 → 0.929",
+    finding: "Strong BPM/key fit, but missed vocal density on unseen cues (stuck on vocal groove b160).",
+  },
+  {
+    run: "Step B · Audio-native GRPO",
+    model: "Inkling-Small · + DmelChunk",
+    budget: "8 steps · 96 rollouts",
+    reward: "0.845 → 0.920",
+    rewardNote: "peak 0.978",
+    qa: "0.993 peak",
+    finding: "Heard vocals in cue clips and shifted to instrumental buildup b448 (0.978 reward, 0.0 ms drift).",
+  },
+  {
+    run: "base-dj-v4 · Full CDJ DSL",
+    model: "Inkling-Small · DmelChunk + DSL",
+    budget: "16 steps · LoRA r = 32",
+    reward: "0.665 → 0.779",
+    rewardNote: "100% JSON",
+    qa: "0.547 → 0.775",
+    finding: "Autonomously learned bar-1 cues, 8-beat tightening loops, and hpf_echo_out—then mode-collapsed.",
+  },
+]
+
+export function PostTrainingAblationTable() {
+  return (
+    <Figure
+      label="Table 1"
+      title="GRPO ablations: text-only vs. audio-native vs. full CDJ DSL"
+      aside={<span className="text-[12px] text-white/40">Tinker importance_sampling · G = 4 · 100% valid JSON</span>}
+      caption={
+        <>
+          All runs train on-policy on Tinker with group size 4 and live audio rendering in the reward loop. Injecting raw 16 kHz <code>DmelChunk</code> cue snippets unlocked vocal-aware cue selection that text-only structural cards missed.
+        </>
+      }
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] tabular-nums">
+          <thead>
+            <tr className="border-b border-white/20">
+              <th className={TH}>Run</th>
+              <th className={TH}>Budget</th>
+              <th className={`${TH} text-right`}>Mean reward</th>
+              <th className={`${TH} text-right`}>DSP QA</th>
+            </tr>
+          </thead>
+          <tbody>
+            {POST_TRAINING_RUNS.map((row) => (
+              <tr key={row.run} className="border-b border-white/[0.08]">
+                <td className={TD}>
+                  <div className="text-white/90">{row.run}</div>
+                  <div className="mt-0.5 text-[12px] text-white/45">{row.model}</div>
+                  <div className="mt-1 text-[12.5px] text-white/55">{row.finding}</div>
+                </td>
+                <td className={`${TD} whitespace-nowrap text-white/60`}>{row.budget}</td>
+                <td className={`${TD} whitespace-nowrap text-right`}>
+                  <div className="text-white/90">{row.reward}</div>
+                  <div className="mt-0.5 text-[12px] text-white/40">{row.rewardNote}</div>
+                </td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/90`}>{row.qa}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Figure>
+  )
+}
+
 const DRIFT_GATE = 45
 const HELD_OUT_PAIRS = [
   { pair: "Thinking About You → Nanana", bpm: "128 → 128", drift: 0, lufs: "0.43", score: "0.800", unit: "QA", notes: "Bar-1 cues (b481 → b33), 8-beat loop tighten + HPF echo-out" },
@@ -365,12 +440,12 @@ const HELD_OUT_PAIRS = [
 export function HeldOutResultsTable() {
   return (
     <Figure
-      label="Table 1"
-      title="Held-out commercial pairs"
+      label="Table 2"
+      title="Zero-shot generalization on held-out commercial pairs"
       aside={<span className="text-[12px] text-white/40">base-dj-v4 · T = 0 · 44.1 kHz</span>}
       caption={
         <>
-          One-shot model outputs with zero manual cue adjustments. Bars show beat drift against the 45 ms gate. On the 128 → 142 BPM stress test, pure RL hit 0.0 ms drift by stretching Track B −10% rather than choosing a tempo-jump cut, an explicit failure mode motivating v5.
+          One-shot policy outputs trained exclusively on CC Jamendo audio and evaluated zero-shot on commercial masters with zero manual cue edits. Bars show beat drift against the 45 ms gate. On the 128 → 142 BPM stress test, pure RL hit 0.0 ms drift by stretching Track B −10% instead of emitting a tempo-jump cut, a concrete reward-misspecification failure motivating v5.
         </>
       }
     >

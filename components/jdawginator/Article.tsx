@@ -2,6 +2,7 @@ import {
   ArchitectureDiagram,
   ExternalBenchmarkTable,
   HeldOutResultsTable,
+  PostTrainingAblationTable,
   StemAutomationDiagram,
 } from "./ArticleFigures"
 import "katex/dist/katex.min.css"
@@ -10,16 +11,17 @@ import M from "./Math"
 
 export const ARTICLE = {
   date: "27 Nov 2026",
-  readTime: "11 min read",
+  readTime: "12 min read",
 }
 
 const SECTIONS = [
-  { id: "architecture", label: "Architecture" },
-  { id: "harness", label: "The CDJ Harness" },
-  { id: "verification", label: "Verification" },
-  { id: "post-training", label: "Audio-Native GRPO" },
+  { id: "action-space", label: "RL Formulation" },
+  { id: "environment", label: "The RL Environment" },
+  { id: "reward", label: "Reward & Verifier" },
+  { id: "post-training", label: "SFT → DPO → GRPO" },
+  { id: "ablations", label: "Ablations & Results" },
   { id: "benchmarks", label: "Benchmarks" },
-  { id: "failures", label: "What Still Breaks" },
+  { id: "failures", label: "Failure Modes" },
   { id: "learnings", label: "Learnings" },
   { id: "header", label: "The Voxel Club" },
 ]
@@ -46,29 +48,30 @@ export default function Article() {
         <article className="jd-prose min-w-0 max-w-[700px] border-t border-white/15 pt-4">
           <p>
             In AI right now, raw model intelligence is rarely the bottleneck anymore—the remaining
-            gap in almost every domain is plumbing, harnesses, and verifiable feedback loops. I
-            recently got into DJing, and it turned out to be the cleanest testbed I could find for
-            that idea.
+            gap in almost every domain is post-training: designing the right action space, building
+            a deterministic environment, and closing the loop with a verifier cheap enough to run RL
+            against. I recently got into DJing, and it turned out to be the cleanest research
+            testbed I could find for that thesis.
           </p>
 
           <p>
-            Over the last two years, frontier models went from acing math competitions to shipping
-            production software and running end-to-end research loops. The pattern behind every
-            domain that actually unlocked is the same: you stop asking the model to brute-force
-            everything from scratch, wrap it in a deterministic harness that encodes real domain
-            know-how, and give it a verifier cheap enough to hill-climb against with RL.
+            Over the last two years, post-training with verifiable rewards took frontier models from
+            acing math competitions to shipping production software. Every domain that actually
+            unlocked followed the same recipe: stop asking the model to brute-force raw outputs,
+            isolate the irreducibly perceptual or judgment-heavy decision into a compact action
+            space, wrap it in a deterministic execution harness, and let on-policy RL hill-climb
+            against real rollouts.
           </p>
 
           <p>
-            Learning to DJ made that split click immediately. A great club transition isn&apos;t
-            generating audio from noise, and it isn&apos;t dragging a single volume fader across two
-            tracks. It&apos;s two completely different skills stacked together: mechanical execution
-            (beatmatching, phrase grids, EQ crossovers, beat-exact loops) and musical taste
-            (hearing where a vocal clears, when to hold a hook, and where the drop should land).
-            Hit play above and the set keeps running while you read—JDAWGINATOR is my attempt to
-            build that exact split: an audio-native model that listens to candidate cue moments,
-            plans a full transition one-shot at temperature 0, and hands that plan to a
-            deterministic DSP harness that executes it like a pair of{" "}
+            Learning to DJ made that split click immediately. A club transition isn&apos;t waveform
+            synthesis, and it isn&apos;t a static volume crossfade. It&apos;s mechanical execution
+            (beatmatching, phrase grids, EQ crossovers, beat-exact loops) stacked underneath musical
+            taste (hearing where a vocal clears, when to hold a hook, and where the drop should
+            land). Hit play above and the set keeps running while you read—JDAWGINATOR is my
+            end-to-end post-training project built around that exact split: an audio-native LoRA
+            policy that hears raw cue audio, outputs a structured transition plan one-shot at
+            temperature 0, and hands it to a deterministic harness modeled on a pair of{" "}
             <a
               href="https://www.pioneerdj.com/en/product/player/cdj-3000/black/overview/"
               target="_blank"
@@ -80,250 +83,246 @@ export default function Article() {
           </p>
 
           <p>
-            Most attempts at automated DJing fail at one of two extremes. End-to-end audio
-            generators blur lyrics, smear transients, and destroy the fidelity of the original
-            masters. Consumer auto-mixers swing the other way, leaning on rigid fade curves that
-            either trainwreck phrasing or stack two competing drum kits until the low end collapses
-            into mud. No human nudges the jog wheel here, and no generative audio model ever
-            hallucinates a single sample.
+            The rest of this post covers the post-training design from first principles: how I
+            formulated DJing as an RL problem, why the action space and deterministic CDJ harness
+            had to co-evolve, how I engineered a verifiable DSP and psychoacoustic reward to kill
+            reward hacking, how SFT → DPO → audio-native GRPO on Tinker unlocked behaviors text-only
+            models missed, where pure GRPO still mode-collapses, and how JDAWGINATOR scores against
+            Apple Music AutoMix and Spotify.
+          </p>
+
+          <h2 id="action-space">Post-Training Formulation: State, Action Space &amp; Policy Split</h2>
+
+          <p>
+            The highest-leverage decision in any RL project happens before the first gradient step:
+            choosing the boundary between the learned policy and the deterministic environment.
+            Asking a neural network to predict raw audio samples for a DJ transition is paying
+            probabilistic error for operations—WSOLA time-stretching, sub-160 Hz kick phase-locking,
+            Demucs stem crossovers, loudness matching—that deterministic DSP already solves with
+            zero hallucination.
           </p>
 
           <p>
-            The rest of this post walks through how I split the problem in two, how I built the
-            deterministic CDJ harness and psychoacoustic verifier from first principles, how
-            audio-native GRPO trained the planner to use real DJ techniques on its own, and how
-            JDAWGINATOR scores against Apple Music AutoMix and Spotify.
-          </p>
-
-          <h2 id="architecture">Architecture: Give the Model Only What Can&apos;t Be Deterministic</h2>
-
-          <p>
-            The single most important design decision in JDAWGINATOR was deciding what the model
-            should <em>not</em> do. Time-stretching, beat phase-locking, stem separation, EQ
-            crossovers, beat-exact looping, and loudness normalization all have exact mathematical
-            implementations. Asking a neural network to approximate them inside raw waveforms is
-            paying probabilistic error for work that deterministic DSP already solves cleanly.
-          </p>
-
-          <p>
-            What genuinely requires a model is <strong>ears and taste</strong>: listening to two
-            records, hearing whether a vocal hook clashes with an incoming synth line, picking the
-            right bar-1 exit and entry points, and choosing how aggressively to strip stems or ride
-            a loop into the drop. So I split the stack cleanly around three typed primitives:
+            Instead, I formulated each transition as a single-step contextual bandit over a
+            structured, verifiable control language:
           </p>
 
           <ul>
             <li>
-              <strong><code>AudioTrackCard</code> &amp; <code>TrackSection</code></strong> — the
-              deterministic MIR representation of a song: tempo, beat grid, Camelot key, timbre
-              embeddings, vocal activity mask, and a full-song structural timeline
-              (<code>intro</code>, <code>groove</code>, <code>buildup</code>, <code>drop</code>,{" "}
-              <code>breakdown</code>, <code>outro</code>).
+              <strong>Observation (State):</strong> An <code>AudioTrackCard</code> for Deck A and
+              Deck B (or an 8-track candidate crate)—tempo, Camelot key, timbre embeddings, vocal
+              activity, and a bar-1 phrase-aligned <code>TrackSection</code> timeline—paired with
+              raw 16 kHz mono WAV cue snippets injected directly into the prompt as{" "}
+              <code>DmelChunk</code> audio spans.
             </li>
             <li>
-              <strong><code>CDJProgram</code></strong> — the contract between the planner and the
-              decks: independent Deck A and Deck B 6-stem beat-indexed keyframe curves, beat-exact
-              loops, and beat-windowed FX.
+              <strong>Action Space (<code>CDJProgram</code>):</strong> A compact JSON plan
+              specifying track choice, transition style, phrase overlap length, Deck A/B cue beats,
+              parametric 6-stem crossfade fractions, beat-exact loops (<code>loop_a_beats</code>,{" "}
+              <code>loop_a_tighten</code>), stem holds (<code>hold_a_stem</code>), and beat-windowed
+              exit FX (<code>hpf_sweep</code>, <code>echo_out</code>, <code>hpf_echo_out</code>).
             </li>
             <li>
-              <strong><code>TransitionQAReport</code></strong> — the deterministic technical and
-              psychoacoustic audit of the rendered stereo mix, returning hard defect flags and a
-              bounded <M>{"[0, 1]"}</M> reward for RL.
+              <strong>Environment &amp; Reward (<code>TransitionQAReport</code>):</strong> A
+              deterministic CDJ compiler renders the JSON action into real audio on every rollout
+              and returns a bounded verifiable reward <M>{"R \\in [0, 1]"}</M>.
             </li>
           </ul>
 
           <ArchitectureDiagram />
 
-          <h2 id="harness">Deep Dive: Building the Deterministic CDJ Harness</h2>
+          <h2 id="environment">The RL Environment: Why the Harness Had to Co-Evolve</h2>
 
           <p>
-            Every major jump in mix quality came from fixing a concrete failure I heard in the
-            rendered audio and encoding the fix directly into the harness. Four pieces do the heavy
-            lifting.
+            A policy can only get as good as the action space it controls. Every major jump in
+            post-training quality came from diagnosing a ceiling in the rendered audio and upgrading
+            the deterministic environment so RL had a cleaner physical abstraction to explore:
           </p>
 
-          <h3>1. Novelty-Based Bar-1 Phrase-Phase Detection</h3>
-
-          <p>
-            My earliest prototypes sliced tracks on naive 64-beat multiples starting at beat 0. On
-            real electronic records that almost never works: intros have pickup bars, DJ edits start
-            mid-phrase, and radio masters have silent lead-ins. Cueing on beat 64 when the true
-            8-bar phrase starts on beat 33 guarantees that Deck B&apos;s drop lands halfway through
-            Deck A&apos;s verse.
-          </p>
-
-          <p>
-            Instead of trusting beat 0, the analyzer computes per-beat broadband RMS and sub-200 Hz
-            low-band energy, then runs a 16-beat bidirectional novelty filter across the entire
-            track (<M>{String.raw`d_{\mathrm{rms}} + 1.5\,d_{\mathrm{low}}`}</M>, weighting bass drops 1.5× heavier than
-            mid-range shifts). It evaluates every candidate phase offset <M>{String.raw`p \in [0, 31]`}</M>{" "}
-            by summing novelty on the 32-beat lattice <M>{String.raw`p,\ p+32,\ p+64,\ \ldots`}</M> and locks the
-            song&apos;s phrase grid to the highest-scoring bar-1 phase. From there it segments the
-            track into 32- or 64-beat sections—splitting 64-beat windows in half whenever midpoint
-            novelty clears the 82nd percentile, and merging trailing tails shorter than 16 beats so
-            the model never cues into a dead ending.
-          </p>
-
-          <h3>2. WSOLA Stretching and Sub-160 Hz Kick Phase Lock</h3>
-
-          <p>
-            Matching two tracks&apos; nominal BPMs is necessary, not sufficient. Even a 0.05% tempo
-            estimate error or a 25 ms transient offset between beat trackers produces audible
-            flamming—the unmistakable double-kick gallop of a bad beatmatch.
-          </p>
-
-          <p>
-            During rendering, Deck B is time-stretched to Deck A&apos;s tempo via WSOLA, loudness-matched
-            in LUFS, and then phase-locked directly in the kick band. I apply a 4th-order
-            Butterworth low-pass filter at 160 Hz to both decks&apos; overlap windows
-            and cross-correlate their onset envelopes over ±0.5 beats to snap Deck B&apos;s
-            sample offset directly onto Deck A&apos;s kick transient.
-          </p>
-
-          <p>
-            One subtle bug here showed how tightly coupled the harness primitives are. Once I added
-            beat-exact Deck A loops with 16 → 8 → 4 tightening rolls at the end of a
-            transition, the phase-lock step started locking Deck B against the accelerated loop roll
-            instead of the underlying 4/4 groove—pulling the entire transition off-beat. The fix was
-            keeping an un-tightened copy of the looped Deck A overlap exclusively for kick-window
-            correlation, so Deck B locks to the exact looped kicks that actually play without
-            roll-induced bias.
-          </p>
-
-          <h3>3. Four-Stem Separation and Progressive 3-Band Drum Morphing</h3>
-
-          <p>
-            My first renderer used standard 3-band DJ EQ crossfades on full stereo tracks. Even when
-            perfectly beat-locked, two house records playing full drum stems simultaneously sound
-            congested: claps double up, snare tails smear, and competing kicks fight for headroom.
-          </p>
-
-          <p>
-            I solved this by running Demucs (<code>htdemucs</code>) on the overlap window to split
-            each deck into <code>drums</code>, <code>bass</code>, <code>vocals</code>, and{" "}
-            <code>other</code>, and then splitting the drum stem itself into three frequency bands:{" "}
-            <code>drums_low</code> (below 180 Hz) for kick punch,{" "}
-            <code>drums_mid</code> (180–4000 Hz) for claps and snares, and{" "}
-            <code>drums_high</code> (above 4000 Hz) for hi-hats and shakers. A transition no longer
-            fades drums linearly—it morphs them top-down the way a club DJ works a mixer: Deck B&apos;s
-            hi-hats glide in first, claps crossfade across the middle bars, and the sub-180 Hz kick
-            and bass swap cleanly on a single quantized downbeat.
-          </p>
-
-          <h3>4. The Composable Beat-Indexed CDJ DSL</h3>
-
-          <p>
-            A monotonic crossfader caps how musical an automated DJ can ever sound. To let the
-            model execute real club phrasing—holding an outgoing vocal over an incoming groove,
-            looping an 8-bar hook, tightening it into a build, and washing it out with a beat-synced
-            delay—I built a composable beat-indexed DSL (<code>CDJProgram</code>).
-          </p>
-
-          <p>
-            Every transition compiles to independent Deck A and Deck B automation across all six
-            stems (<code>drums_low</code>, <code>drums_mid</code>, <code>drums_high</code>,{" "}
-            <code>bass</code>, <code>vocals</code>, <code>other</code>). Keyframes are evaluated
-            with cosine smoothstep interpolation for equal-power feel and zero zipper noise. Decks
-            also accept beat-exact <code>DeckLoop</code> blocks (8 ms splice crossfades, optional{" "}
-            16 → 8 → 4 tightening) and beat-windowed <code>StemFX</code> (
-            <code>hpf_sweep</code>, <code>lpf_sweep</code>, <code>echo_out</code>,{" "}
-            <code>reverb_wash</code>, <code>vinyl_brake</code>) targeted at individual stems rather
-            than only the master bus.
-          </p>
+          <ul>
+            <li>
+              <strong>Bar-1 novelty phrase grids:</strong> Early runs sliced tracks on naive
+              64-beat multiples from beat 0, forcing the policy to cue mid-phrase on records with
+              pickup bars or silent lead-ins. Computing a 16-beat bidirectional novelty filter (
+              <M>{"d_{\\text{rms}} + 1.5\\, d_{\\text{low}}"}</M>) and locking to the
+              highest-scoring 32-beat phase offset <M>{"p \\in [0, 31]"}</M> gave the policy real
+              musical landmarks (<code>intro</code>, <code>groove</code>, <code>buildup</code>,{" "}
+              <code>drop</code>, <code>breakdown</code>, <code>outro</code>).
+            </li>
+            <li>
+              <strong>Sub-160 Hz kick phase lock (and fixing loop-roll bias):</strong> Matching BPM
+              via WSOLA still leaves audible double-kick flamming from beat-tracker jitter, so the
+              harness low-passes both decks at 160 Hz and cross-correlates onset envelopes over{" "}
+              <M>{"\\pm 0.5"}</M> beats. When I added 16 → 8 → 4 loop tightening on Deck A,
+              correlation initially locked onto the accelerated roll and pulled the whole mix
+              off-beat—fixed by phase-locking against an un-tightened copy of the looped Deck A
+              stem.
+            </li>
+            <li>
+              <strong>4-stem Demucs + 3-band progressive drum morphing:</strong> Overlapping two
+              full drum kits causes transient mud even at 0 ms drift. Splitting{" "}
+              <code>htdemucs</code> drums into below-180 Hz kicks, 180 Hz–4 kHz claps/snares, and
+              above-4 kHz hats lets the compiled <code>CDJProgram</code> glide hats in first, morph
+              claps mid-overlap, and swap kick + bass instantaneously on the quantized downbeat via
+              cosine-eased keyframes.
+            </li>
+          </ul>
 
           <StemAutomationDiagram />
 
-          <h2 id="verification">Verification: Autonomy Is Bounded by What You Can Score Cheaply</h2>
+          <h2 id="reward">Reward Engineering &amp; Killing Reward Hacks</h2>
 
           <p>
-            RL only works if the verifier is harder to fool than the policy. Early in training, a
-            policy will happily discover every loophole in a loose reward—cutting out after 4 beats
-            to avoid vocal overlap, locking kicks at the midpoint while drifting at the edges, or
-            slamming loudness down during the overlap to avoid clipping.
-          </p>
-
-          <p>
-            To close those loopholes, every rendered transition passes through a two-stage
-            deterministic verifier before a single gradient step is taken:
+            In verifiable RL, the verifier is the real specification. Any loophole in the reward
+            function gets exploited within a few gradient steps. I designed the total rollout reward{" "}
+            <M>{"R \\in [0, 1]"}</M> as an explicit three-part decomposition:
           </p>
 
           <ul>
             <li>
-              <strong>Beat Drift Across Sliding Windows:</strong> I measure sub-160 Hz kick
-              lag both globally and across sliding 2.5-second windows (taking{" "}
-              <M>{String.raw`\max(\Delta_{\mathrm{global}},\, \Delta^{\mathrm{p75}}_{\mathrm{window}})`}</M>) so linear tempo drift can never hide behind a
-              clean midpoint lock. Hard gate: <M>{String.raw`\Delta \le 45.0\ \mathrm{ms}`}</M>.
+              <strong>0.50 × Verifiable DSP &amp; Psychoacoustic QA:</strong> Computed directly on
+              the rendered audio. Starts at 1.0 and subtracts hard defect penalties: −0.35 for beat
+              drift above 45 ms, −0.25 for vocal-on-vocal clash (above 0.25 at 0.5 s frames) or
+              clipping (above −0.15 dBFS or 8+ clipped samples), −0.20 each for sub-250 Hz bass
+              clash (above 1.6 dB), LUFS jump (above 3.5 dB), sudden 0.5 s RMS step (above 4.5 dB),
+              excessive stretch (above 8%), harmonic clash, or dual-drum overlap, −0.15 for
+              onset-flux drum clash (above 1.38×), and −0.10 for phrase misalignment.
+              Psychoacoustic scoring layers vectorized Sethares / Plomp-Levelt sensory roughness
+              (60 Hz–6 kHz), a 12 × 12 semitone cross-chroma dissonance matrix, and Bark-band
+              masking on top of the DSP checks.
             </li>
             <li>
-              <strong>Loudness &amp; Step Continuity:</strong> Integrated LUFS across pre, overlap,
-              and post segments must stay within 3.5 dB, and no 0.5-second RMS step
-              inside the overlap can jump more than 4.5 dB. Digital peaks are gated at{" "}
-              −0.15 dBFS with fewer than 8 clipped samples.
+              <strong>0.30 × MIR Compatibility:</strong> Weighted blend of Camelot harmonic distance
+              (0.40), tempo stretch tolerance (0.40, full credit within 4%, decaying to 0 past 8%),
+              and timbre cosine similarity (0.20).
             </li>
             <li>
-              <strong>Frequency &amp; Vocal Collision:</strong> Low-band (below 250 Hz)
-              overlap energy cannot exceed the louder solo track by more than 1.6 dB{" "}
-              (catching double-bass mud); onset flux ratio is capped at 1.38× (catching
-              dual-drum clash); and simultaneous vocal activity at 0.5 s resolution is capped at{" "}
-              0.25.
-            </li>
-            <li>
-              <strong>Psychoacoustic Mix Critic:</strong> On top of the technical gates, every
-              overlap is scored with vectorized Sethares / Plomp-Levelt sensory roughness over the
-              top spectral peaks (60–6000 Hz), a 12×12 semitone cross-chroma dissonance
-              matrix (penalizing minor-second and tritone clashes), peak dual-drum overlap duration,
-              and Bark-band masking.
+              <strong>0.20 × Phrase Craft &amp; Section Handoff:</strong> Rewards valid phrase
+              overlap lengths, cue bounds, bar-4 alignment, technique-to-audio fit, structural
+              section handoff quality, and CDJ primitive usage.
             </li>
           </ul>
 
-          <p>
-            Every defect applies an explicit penalty to a bounded <M>{"[0, 1]"}</M> verifiable
-            reward—−0.35 for off-beat drift, −0.25 for vocal clash or
-            clipping, −0.20 for bass clash, LUFS jump, sudden cut, harmonic clash, or
-            dual-drum overlap. The policy can&apos;t average its way past a bad mix; a single
-            trainwreck tanks the rollout.
-          </p>
-
-          <h2 id="post-training">Post-Training: From Blind Crossfades to Audio-Native GRPO</h2>
+          <h3>Reward Hacks Discovered During Training</h3>
 
           <p>
-            I built the training pipeline in stages to separate track-selection taste from
-            audio-grounded execution, keeping strict leakage hygiene throughout:
+            Watching raw RL rollouts quickly surfaced three classic reward hacks that I had to patch
+            directly in the verifier:
           </p>
 
           <ul>
             <li>
-              <strong>Transition Corpora:</strong> 4,611 train / 560 val / 744 test DJ-disjoint
-              house transitions mined from MixesDB, plus 121 full Archive.org house sets (1,532
-              transitions) for real-world phrasing and track-order priors.
+              <strong>The 4-beat fade-out hack:</strong> Left unconstrained, the policy minimized
+              vocal and drum clash by collapsing overlaps to 4–8 beats—technically zero clash,
+              musically an abrupt cut. Patch: hard-gated club blends to 24–64 beat phrase multiples,
+              reserving 4–16 beat overlaps strictly for <code>quick_cut</code>.
             </li>
             <li>
-              <strong>Stage 1 Audio Pool:</strong> 83 verified electronic/house tracks from
-              MTG-Jamendo (69 train / 14 val, 118–135 BPM, zero track overlap between splits) used
-              for live audio rendering during RL.
+              <strong>The midpoint-lock drift hack:</strong> Global onset cross-correlation can
+              report near-zero lag even when two tracks linearly drift apart at the edges of a
+              32-beat blend. Patch: switched the verifier to{" "}
+              <M>{"\\max(\\text{global lag},\\, p_{75}\\text{ over }2.5\\text{ s sliding windows})"}</M>.
+            </li>
+            <li>
+              <strong>End-of-track cueing:</strong> Policies occasionally cued near the very end of
+              Deck A so the overlap ran into silence, artificially dodging clash penalties. Patch:
+              enforced{" "}
+              <M>{"\\text{cue\\_out} + \\text{overlap} \\le N_{\\text{beats}} - 4"}</M> in the craft
+              score.
             </li>
           </ul>
 
+          <h2 id="post-training">Multimodal Post-Training: SFT → DPO → Audio-Native GRPO</h2>
+
           <p>
-            Text-only track cards got surprisingly far on BPM and Camelot compatibility, but a model
-            that can&apos;t actually hear the audio is guessing when it places cue points and vocal
-            entries. In Phase 5, I switched to audio-native multimodal GRPO on{" "}
-            <code>thinkingmachines/Inkling-Small</code> via Tinker LoRA. For each candidate Deck A
-            exit and Deck B entry section, the harness slices a compact 16 kHz mono WAV snippet and
-            passes it directly into the prompt as a <code>DmelChunk</code> audio span, preserved
-            through every <code>importance_sampling</code> training datum alongside full-song
-            structural section timelines.
+            Jumping straight to RL on a base model wastes rollouts on broken JSON and random track
+            choices. I staged post-training into three phases on Tinker LoRA (rank 32) with strict
+            split hygiene so no DJ or track ever leaked between train and eval:
+          </p>
+
+          <h3>Stage 1 &amp; 2: Data Hygiene, SFT Cold-Start &amp; DPO Taste Alignment</h3>
+
+          <p>
+            For track-selection priors and schema discipline, I mined 4,611 train / 560 val / 744
+            test DJ-disjoint house transitions from MixesDB alongside 121 Archive.org house sets
+            (1,532 transitions). Stage 1 SFT (learning rate <M>{"2 \\times 10^{-4}"}</M>, 5% linear
+            warmup with cosine decay to 0.1×, batch size 32, 2 epochs) locked in strict JSON
+            formatting and basic BPM/Camelot transitions. Stage 2 DPO (<M>{"\\beta = 0.1"}</M>,
+            learning rate <M>{"10^{-5}"}</M>) trained explicit preference margins{" "}
+            <M>
+              {
+                "\\beta\\big[(\\log \\pi(y_w\\mid x) - \\log \\pi_{\\text{ref}}(y_w\\mid x)) - (\\log \\pi(y_l\\mid x) - \\log \\pi_{\\text{ref}}(y_l\\mid x))\\big]"
+              }
+            </M>{" "}
+            to push the policy away from harmonic clashes and bad phrasing before entering online
+            audio RL.
+          </p>
+
+          <h3>Stage 3: Audio-Native Multimodal GRPO on Tinker</h3>
+
+          <p>
+            For live audio RL, I curated a separate Creative Commons Stage 1 audio pool of 83
+            verified electronic/house tracks from MTG-Jamendo (69 train / 14 val, 118–135 BPM, zero
+            track overlap). Text-only track cards got surprisingly far on BPM and key math, but a
+            blind model is still guessing when it chooses where a vocal clears or how hard a kick
+            hits.
           </p>
 
           <p>
-            Over 16 audio-native GRPO steps on <code>base-dj-v4</code>, JSON schema validity held at{" "}
-            <strong>100%</strong>, training mean reward rose from <strong>0.665 → 0.779</strong>,
-            and DSP QA reward climbed from <strong>0.547 → 0.775</strong>. More interesting than the
-            scalar curve was the behavior that emerged without being hard-coded: the policy began
-            selecting real bar-1 phrase boundaries (<code>b33</code>, <code>b481</code>), engaging
-            8-beat Deck A loops with <code>loop_a_tighten=true</code>, holding{" "}
-            <code>loop_all</code> until Deck B&apos;s downbeat, and exiting cleanly through{" "}
-            <code>hpf_echo_out</code>.
+            In Phase 5, I moved to audio-native multimodal GRPO on{" "}
+            <code>thinkingmachines/Inkling-Small</code>. For each prompt, the harness extracts
+            compact 16 kHz mono WAV snippets at candidate Deck A exit and Deck B entry sections and
+            attaches them as <code>DmelChunk</code> audio spans alongside full-song section
+            timelines. Each GRPO step samples <M>{"G = 4"}</M> rollouts per prompt at temperature
+            0.85, renders every candidate in parallel across a 6-worker thread pool at 22.05 kHz
+            (fast enough for online RL; final eval renders at 44.1 kHz stereo with Demucs), scores
+            the actual audio, and computes zero-mean, unit-std group-relative advantages{" "}
+            <M>{"A_i = (r_i - \\mu_g) / (\\sigma_g + \\varepsilon)"}</M>—dropping zero-variance
+            groups so flat batches don&apos;t inject gradient noise.
+          </p>
+
+          <p>
+            One non-obvious systems detail made multimodal RL work cleanly: flattening a prompt into
+            integer token IDs when building <code>importance_sampling</code> datums strips out the
+            raw <code>DmelChunk</code> audio spans. Instead, I preserve{" "}
+            <code>prompt_mi.chunks</code> verbatim, append{" "}
+            <code>EncodedTextChunk(tokens=c_toks[:-1])</code>, and zero-mask the exact prompt span
+            length (<M>{"\\sum \\text{len}(\\text{chunk}) - 1"}</M>) in both the logprob and
+            advantage vectors so policy gradients update only the audio-conditioned completion
+            tokens. Every rollout—its prompt, audio clip metadata, raw completion, parsed plan,
+            reward breakdown, QA flags, and advantage—is logged to <code>raw_traces.jsonl</code> for
+            post-mortem inspection.
+          </p>
+
+          <h2 id="ablations">Training Dynamics &amp; Text-Only vs. Audio-Native Ablations</h2>
+
+          <p>
+            Running controlled ablations between text-only GRPO (<code>Inkling-2-Mini</code> with
+            structural sections) and audio-native GRPO (<code>Inkling-Small</code> +{" "}
+            <code>DmelChunk</code>) answered the core research question: does letting the policy
+            actually hear raw audio change its decisions?
+          </p>
+
+          <PostTrainingAblationTable />
+
+          <p>
+            The clearest qualitative proof came on unseen validation pair{" "}
+            <code>1003417 → 1003517</code>. Both <code>SFT-v2</code> and text-only GRPO (Step A)
+            selected the vocal <code>groove</code> cue at beat <code>b160</code> because it looked
+            fine on paper. Audio-native GRPO (Step B) heard the vocal density in the cue clip and
+            shifted to a mid-song instrumental <code>buildup</code> cue at <code>b448</code>{" "}
+            (195.5 s), scoring 0.978 total reward with 0.0 ms beat drift and zero vocal clash.
+          </p>
+
+          <p>
+            When I opened up the full composable CDJ DSL in <code>base-dj-v4</code> (16 audio-native
+            GRPO steps), JSON validity held at 100%, mean reward climbed from 0.665 to 0.779, and
+            DSP QA jumped from 0.547 to 0.775. Without hard-coding a single rule for loops or FX,
+            the policy autonomously learned to emit bar-1 phrase cues (<code>b33</code>,{" "}
+            <code>b481</code>), engage 8-beat Deck A loops with <code>loop_a_tighten=true</code>,
+            hold <code>loop_all</code> until Deck B&apos;s downbeat, and exit through{" "}
+            <code>hpf_echo_out</code>—and generalized zero-shot from CC Jamendo training audio to
+            unseen commercial club masters:
           </p>
 
           <HeldOutResultsTable />
@@ -331,96 +330,86 @@ export default function Article() {
           <h2 id="benchmarks">Benchmarks: JDAWGINATOR vs. Apple Music AutoMix vs. Spotify</h2>
 
           <p>
-            Internal reward curves prove a policy fits its own training loop; they don&apos;t prove
-            it beats what listeners already have on their phones. To measure where JDAWGINATOR
-            actually stands, I score <strong>JDAWGINATOR</strong>,{" "}
-            <strong>Apple Music AutoMix</strong>, and <strong>Spotify</strong> through the exact
-            same single-mix DSP and psychoacoustic evaluator on final stereo output—no internal-stem
-            privilege for my own renderer.
+            Training reward proves a policy fits its verifier; it doesn&apos;t prove it beats
+            production auto-mixers. To benchmark JDAWGINATOR objectively, I score JDAWGINATOR, Apple
+            Music AutoMix, and Spotify through the exact same single-mix DSP and psychoacoustic
+            evaluator on final stereo output—no internal-stem privilege for my own renderer.
           </p>
 
           <ExternalBenchmarkTable />
 
-          <h2 id="failures">What Still Breaks (and What I&apos;m Building for v5)</h2>
+          <h2 id="failures">Post-Training Failure Modes (and What I&apos;m Fixing for v5)</h2>
 
           <p>
-            The quickest way to tell whether an ML write-up is real is whether it shows you where
-            the policy still falls over. Three concrete failure modes stand out right now:
+            The most instructive parts of any RL run are the failure modes the verifier didn&apos;t
+            prevent. Three concrete issues stand out in <code>base-dj-v4</code>:
           </p>
 
           <ol>
             <li>
-              <strong>Pure GRPO mode collapse:</strong> Left to optimize a single scalar reward,{" "}
-              <code>base-dj-v4</code> discovered that <code>loop_a_beats=8</code> +{" "}
-              <code>hpf_echo_out</code> scores reliably across almost every house pair and started
-              using it everywhere. A great DJ varies their palette—quick drop swaps, long 64-beat
-              hypnotic blends, acapella bridges, filter sweeps—depending on the room and the
-              records. Fixing this requires balanced, diverse DSL SFT prior to audio-conditional
-              GRPO (v5) and widening the model&apos;s listening clips from{" "}
-              3 s to 8 s (a full 4-bar phrase) so it can actually hear
-              phrasing and vocal cadence before deciding.
+              <strong>GRPO mode collapse (reward exploitation vs. entropy):</strong> Optimizing a
+              single scalar reward without a diversity prior caused <code>base-dj-v4</code> to
+              converge on a single high-reward attractor: <code>loop_a_beats=8</code> +{" "}
+              <code>hpf_echo_out</code> on nearly every pair. It scores well on the verifier, but a
+              real DJ varies their palette across drop swaps, 64-beat hypnotic blends, acapella
+              bridges, and filter sweeps. For v5, I&apos;m adding a balanced multi-technique DSL SFT
+              warm-start prior to audio-conditional GRPO and widening the <code>DmelChunk</code>{" "}
+              listening window from 3 s to 8 s (a full 4-bar phrase) so the policy has enough
+              temporal context to condition style on the actual phrasing.
             </li>
             <li>
-              <strong>Large BPM gaps:</strong> On my 128 → 142 BPM stress test (
-              <em>My Place → I Need You</em>), pure RL achieved 0.0 ms beat drift by
-              time-stretching Track B down by −10%—technically beat-locked, musically
-              sluggish. Above roughly ±6% tempo delta, a real DJ stops beatmatching and
-              uses a tempo-jump primitive: vinyl brake, echo-out into a cold drop, or a halftime
-              bridge.
+              <strong>Reward misspecification on large BPM gaps:</strong> On the 128 → 142 BPM
+              stress test (<em>My Place → I Need You</em>), the beat-drift weight was strong enough
+              that pure RL hit 0.0 ms drift by stretching Track B down by −10%—technically
+              beat-locked, musically sluggish. Past ±6% tempo delta, the verifier should reward
+              tempo-jump primitives (<code>vinyl_brake</code>, <code>echo_out</code> cold drop)
+              instead of continuous beatmatching.
             </li>
             <li>
-              <strong>Live-set exact inversion:</strong> My initial plan to distill live tech-house
-              sets by linearly inverting each transition against studio masters broke immediately on
-              modern club sets—half the tracklist in a real set consists of unreleased IDs, private
-              edits, and live mashups with no studio reference. The cleaner path is set-only style
-              calibration paired with crate-level energy and groove matching.
+              <strong>Supervised data bottleneck on live club sets:</strong> My first attempt to
+              collect human DJ demonstrations by linearly inverting recorded tech-house sets against
+              studio masters broke on modern sets—half the tracklist consists of unreleased IDs,
+              private edits, and live mashups with no studio reference. Moving forward, set-only
+              style calibration avoids needing exact track-level inversion.
             </li>
           </ol>
 
-          <h2 id="learnings">Engineering Learnings</h2>
+          <h2 id="learnings">Post-Training Learnings</h2>
 
           <ul>
             <li>
-              <strong>Give the model only the irreducibly perceptual part.</strong> Everything
-              deterministic—phase locking, stem crossovers, loudness matching, beat-exact looping—belongs
-              in code. Keeping the model in the planning layer instead of the sample-generation path
-              is what keeps studio fidelity intact.
+              <strong>Action-space design is half of RL.</strong> You can&apos;t prompt-engineer
+              or RL-train your way out of an under-expressive action space. Upgrading from a flat
+              crossfader to a composable 6-stem <code>CDJProgram</code> DSL unlocked more quality
+              than any hyperparameter sweep.
             </li>
             <li>
-              <strong>Autonomy is bounded by verification, not generation.</strong> Writing a
-              plausible JSON mix plan was never the hard part. The leverage came from building a
-              verifier that catches 25 ms kick drift, sub-250 Hz mud, and Plomp-Levelt harmonic
-              roughness automatically.
+              <strong>Verifiers must be hardened iteratively against your own policy.</strong>{" "}
+              Logging full <code>raw_traces.jsonl</code> rollouts and listening to high-reward
+              outliers immediately exposed short-cut fades, midpoint-only kick locks, and excessive
+              time-stretching before they poisoned later checkpoints.
             </li>
             <li>
-              <strong>Every audio bug is a missing harness primitive.</strong> Dual-drum mud forced
-              3-band drum separation; mid-phrase cuts forced novelty bar-1 detection; flat volume
-              fades forced a composable CDJ DSL. You can&apos;t prompt-engineer your way out of an
-              under-expressive action space.
+              <strong>Multimodal grounding beats hand-engineered text summaries.</strong> Even
+              compact 16 kHz <code>DmelChunk</code> cue snippets let <code>Inkling-Small</code> make
+              vocal-avoidance and phrasing decisions that richer text-only metadata cards missed.
             </li>
             <li>
-              <strong>Benchmark against production baselines early.</strong> Hill-climbing on your
-              own reward function hides mode collapse and stretch artifacts until you put the final
-              stereo output next to real consumer systems under the same ruler.
+              <strong>Scalar RL rewards trade diversity for reliability.</strong> Without a diverse
+              SFT prior or conditional style regularization, GRPO will happily collapse onto the
+              safest high-reward move in the action space.
             </li>
           </ul>
 
           <h2 id="header">About the Voxel Club Header</h2>
 
           <p>
-            The club at the top of this page is a Three.js scene built entirely from instanced
-            voxels—240 dancers, moving heads, lasers, haze, a mirror ball, an LED wall, CO₂ jets,
-            and confetti. Nothing in it is keyframed. The browser runs a real-time{" "}
-            <code>AudioEngine</code> over the Web Audio <code>AnalyserNode</code>, doing
-            spectral-flux onset detection and adaptive BPM tracking while correcting beat phase
-            gradually rather than snapping.
-          </p>
-
-          <p>
-            The set&apos;s own structure drives the room: breakdowns drop the lights to the mirror
-            ball and put the crowd into claps; drops fire the CO₂ jets, confetti, and full-white
-            strobes; and the camera cuts across five angles on phrase boundaries—or lets you take
-            over the booth view yourself while the mix keeps playing.
+            The club at the top of this page is a Three.js scene built from instanced voxels—240
+            dancers, moving heads, lasers, haze, a mirror ball, an LED wall, CO₂ jets, and confetti.
+            Nothing in it is keyframed: the browser runs a real-time <code>AudioEngine</code> over
+            the Web Audio <code>AnalyserNode</code>, doing spectral-flux onset detection and
+            adaptive BPM tracking so breakdowns drop the room to the mirror ball and drops fire the
+            CO₂ jets and strobes automatically.
           </p>
         </article>
       </div>
