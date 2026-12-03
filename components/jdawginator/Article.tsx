@@ -47,31 +47,18 @@ export default function Article() {
 
         <article className="jd-prose min-w-0 max-w-[700px] border-t border-white/15 pt-4">
           <p>
-            In AI right now, raw model intelligence is rarely the bottleneck anymore. The remaining
-            gap in almost every domain is post-training: designing the right action space, building
-            a deterministic environment, and closing the loop with a verifier cheap enough to run RL
-            against. I recently got into DJing, and it turned out to be the cleanest research
-            testbed I could find for that thesis.
+            I recently got into DJing, and the more time I spent behind the decks, the more it
+            looked like an ideal post-training problem. Most of a good club transition is
+            mechanical: beatmatching, phrase grids, EQ crossovers, and beat-exact loops. The hard
+            part is taste: choosing compatible songs, listening to two tracks, hearing where a vocal
+            clears, and deciding when to strip stems or ride a loop into the drop.
           </p>
 
           <p>
-            Over the last two years, post-training with verifiable rewards took frontier models from
-            acing math competitions to shipping production software. Every domain that actually
-            unlocked followed the same recipe: stop asking the model to brute-force raw outputs,
-            isolate the irreducibly perceptual or judgment-heavy decision into a compact action
-            space, wrap it in a deterministic execution harness, and let on-policy RL hill-climb
-            against real rollouts.
-          </p>
-
-          <p>
-            Learning to DJ made that split click immediately. A club transition isn&apos;t waveform
-            synthesis, and it isn&apos;t a static volume crossfade. It&apos;s mechanical execution
-            (beatmatching, phrase grids, EQ crossovers, beat-exact loops) stacked underneath musical
-            taste (hearing where a vocal clears, when to hold a hook, and where the drop should
-            land). Hit play above and the set keeps running while you read. This project is my
-            end-to-end post-training pipeline built around that exact split: an audio-native LoRA
-            policy that hears raw cue audio, outputs a structured transition plan one-shot at
-            temperature 0, and hands it to a deterministic harness modeled on a pair of{" "}
+            That split is the exact pattern that makes post-training a model with RL and verifiable
+            rewards work. Instead of asking a model to generate raw audio end-to-end, I isolated the
+            perceptual decisions into a compact action space, handed the signal processing to a
+            deterministic harness modeled on a pair of{" "}
             <a
               href="https://www.pioneerdj.com/en/product/player/cdj-3000/black/overview/"
               target="_blank"
@@ -79,7 +66,10 @@ export default function Article() {
             >
               Pioneer CDJ-3000s
             </a>
-            .
+            , and trained an audio-native LoRA policy on-policy against a verifier that scores the
+            actual rendered audio. Hit play above and the set keeps running while you read: every
+            transition you are hearing was planned one-shot by the model at temperature 0, with zero
+            human intervention.
           </p>
 
           <p>
