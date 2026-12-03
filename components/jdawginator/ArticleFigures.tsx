@@ -99,7 +99,7 @@ export function ArchitectureDiagram() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
         <svg
           viewBox="0 0 776 404"
           className="h-auto w-full min-w-[600px]"
@@ -227,7 +227,7 @@ export function StemAutomationDiagram() {
             <Swatch color={INK} label="Deck B, incoming" />
             <Swatch color={INK} dashed label="Deck B vocals" />
           </div>
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
             <svg
               viewBox={`0 0 760 ${h + 18}`}
               className="h-auto w-full min-w-[600px]"
@@ -326,7 +326,7 @@ export function ExternalBenchmarkTable() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
         <table className="w-full min-w-[540px] border-collapse text-left text-[14px] tabular-nums">
           <thead>
             <tr className="border-b border-white/20">
@@ -396,7 +396,7 @@ export function PostTrainingAblationTable() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
         <table className="w-full min-w-[560px] border-collapse text-left text-[14px] tabular-nums">
           <thead>
             <tr className="border-b border-white/20">
@@ -449,7 +449,7 @@ export function HeldOutResultsTable() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
         <table className="w-full min-w-[560px] border-collapse text-left text-[14px] tabular-nums">
           <thead>
             <tr className="border-b border-white/20">
