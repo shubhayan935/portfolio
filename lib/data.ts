@@ -263,7 +263,7 @@ export const writingData = [
   {
     id: 0,
     title: "Posttraining an AI DJ",
-    description: "Teaching an audio-native model to DJ with RL and a deterministic CDJ harness",
+    description: "Posttraining an audio-native model to DJ with RL and a deterministic CDJ harness",
     date: "27 Nov 2026",
     url: "/writing/jdawginator"
   },

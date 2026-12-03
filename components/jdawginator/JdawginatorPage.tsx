@@ -123,8 +123,8 @@ export default function JdawginatorPage() {
           <div className="mx-auto flex max-w-6xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
               <div className="text-[11px] uppercase tracking-[0.18em] text-white/60">Writing · Research</div>
-              <h1 className="mt-2 font-garnett text-4xl font-medium leading-[0.98] md:text-6xl">Posttraining an AI DJ</h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">Teaching an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
+              <h1 className="mt-2 font-garnett text-4xl font-medium leading-[0.98] md:text-6xl">Shubhayan&apos;s AI DJ</h1>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">Posttraining an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
             </div>
             <div className="w-full max-w-[500px] lg:w-[500px]">
               {engine && mobile === false && <Player engine={engine} title={SET.title} subtitle={SET.subtitle} />}
@@ -152,8 +152,8 @@ export default function JdawginatorPage() {
 
       <div className="px-5 pt-24 md:hidden">
         <div className="text-[11px] uppercase tracking-[0.18em] text-white/60">Writing · Research</div>
-        <h1 className="mt-2 font-garnett text-[clamp(2rem,9.5vw,2.75rem)] font-medium leading-[0.98]">Posttraining an AI DJ</h1>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">Teaching an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
+        <h1 className="mt-2 font-garnett text-[clamp(2rem,9.5vw,2.75rem)] font-medium leading-[0.98]">Shubhayan&apos;s AI DJ</h1>
+        <p className="mt-3 text-sm leading-relaxed text-white/70">Posttraining an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
         {engine && mobile && <div className="mt-6"><Player engine={engine} title={SET.title} subtitle={SET.subtitle} /></div>}
       </div>
 
