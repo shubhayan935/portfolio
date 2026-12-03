@@ -104,7 +104,7 @@ export function ArchitectureDiagram() {
           viewBox="0 0 776 404"
           className="h-auto w-full min-w-[600px]"
           role="img"
-          aria-label="JDAWGINATOR architecture separating audio-native planning from the deterministic CDJ harness and verifiable QA loop"
+          aria-label="Post-training architecture separating audio-native planning from the deterministic CDJ harness and verifiable QA loop"
         >
           <defs>
             <marker id="jd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -310,7 +310,7 @@ const EXTERNAL_BENCHMARK_ROWS: BenchmarkRow[] = [
 ]
 
 function Cell({ v, ours }: { v: string; ours?: boolean }) {
-  if (v === "TBD") return <span className="text-white/25">—</span>
+  if (v === "TBD") return <span className="text-white/25">-</span>
   return <span className={ours ? "font-medium text-white" : "text-white/65"}>{v}</span>
 }
 
@@ -318,11 +318,11 @@ export function ExternalBenchmarkTable() {
   return (
     <Figure
       label="Table 3"
-      title="JDAWGINATOR vs. Apple Music AutoMix vs. Spotify"
+      title="AI DJ vs. Apple Music AutoMix vs. Spotify"
       aside={<span className="text-[12px] text-white/40">Scores pending final run</span>}
       caption={
         <>
-          Every system is scored by the same single-mix DSP and psychoacoustic evaluator on final stereo output, with no internal-stem privilege given to JDAWGINATOR. Empty cells will be filled once the final benchmark sweep finishes.
+          Every system is scored by the same single-mix DSP and psychoacoustic evaluator on final stereo output, with no internal-stem privilege given to my model. Empty cells will be filled once the final benchmark sweep finishes.
         </>
       }
     >
@@ -332,7 +332,7 @@ export function ExternalBenchmarkTable() {
             <tr className="border-b border-white/20">
               <th className={TH}>Metric</th>
               <th className={TH}>QA gate</th>
-              <th className={`${TH} text-right !text-white/90`}>JDAWGINATOR</th>
+              <th className={`${TH} text-right !text-white/90`}>AI DJ</th>
               <th className={`${TH} text-right`}>Apple AutoMix</th>
               <th className={`${TH} text-right`}>Spotify</th>
             </tr>
@@ -380,7 +380,7 @@ const POST_TRAINING_RUNS = [
     reward: "0.665 → 0.779",
     rewardNote: "100% JSON",
     qa: "0.547 → 0.775",
-    finding: "Autonomously learned bar-1 cues, 8-beat tightening loops, and hpf_echo_out—then mode-collapsed.",
+    finding: "Autonomously learned bar-1 cues, 8-beat tightening loops, and hpf_echo_out, then mode-collapsed.",
   },
 ]
 
