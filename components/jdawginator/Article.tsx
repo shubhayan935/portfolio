@@ -17,7 +17,7 @@ export const ARTICLE = {
 const SECTIONS = [
   { id: "action-space", label: "RL Formulation" },
   { id: "environment", label: "The RL Environment" },
-  { id: "reward", label: "Reward & Verifier" },
+  { id: "scoring", label: "Scoring the Mixes" },
   { id: "post-training", label: "SFT → DPO → GRPO" },
   { id: "ablations", label: "Ablations & Results" },
   { id: "benchmarks", label: "Benchmarks" },
@@ -170,26 +170,33 @@ export default function Article() {
 
           <StemAutomationDiagram />
 
-          <h2 id="reward">Reward Engineering &amp; Killing Reward Hacks</h2>
+          <h2 id="scoring">Scoring the Mixes: Verifiable Reward &amp; Defect Gym</h2>
 
           <p>
-            In verifiable RL, the verifier is the real specification. Any loophole in the reward
-            function gets exploited within a few gradient steps. I designed the total rollout reward{" "}
-            <M>{"R \\in [0, 1]"}</M> as an explicit three-part decomposition:
+            In post-training, the scorer is the real specification. Building a reliable RL pipeline
+            meant turning subjective &ldquo;does this transition sound clean?&rdquo; into a fast,
+            deterministic reward <M>{"R \\in [0, 1]"}</M> computed directly on rendered audio—and
+            verifying the scorer itself before trusting it to drive gradient updates.
+          </p>
+
+          <h3>Three-Part Reward Decomposition</h3>
+
+          <p>
+            Every rollout is scored across three orthogonal terms so the policy can&apos;t trade
+            away audio quality for metadata fit or vice versa:
           </p>
 
           <ul>
             <li>
-              <strong>0.50 × Verifiable DSP &amp; Psychoacoustic QA:</strong> Computed directly on
-              the rendered audio. Starts at 1.0 and subtracts hard defect penalties: −0.35 for beat
-              drift above 45 ms, −0.25 for vocal-on-vocal clash (above 0.25 at 0.5 s frames) or
-              clipping (above −0.15 dBFS or 8+ clipped samples), −0.20 each for sub-250 Hz bass
-              clash (above 1.6 dB), LUFS jump (above 3.5 dB), sudden 0.5 s RMS step (above 4.5 dB),
-              excessive stretch (above 8%), harmonic clash, or dual-drum overlap, −0.15 for
-              onset-flux drum clash (above 1.38×), and −0.10 for phrase misalignment.
-              Psychoacoustic scoring layers vectorized Sethares / Plomp-Levelt sensory roughness
-              (60 Hz–6 kHz), a 12 × 12 semitone cross-chroma dissonance matrix, and Bark-band
-              masking on top of the DSP checks.
+              <strong>0.50 × Verifiable DSP &amp; Psychoacoustic QA:</strong> Starts at 1.0 on the
+              rendered waveform and subtracts hard defect penalties: −0.35 for beat drift above 45
+              ms, −0.25 for vocal-on-vocal clash (above 0.25 at 0.5 s frames) or clipping (above
+              −0.15 dBFS or 8+ clipped samples), −0.20 each for sub-250 Hz bass clash (above 1.6
+              dB), LUFS jump (above 3.5 dB), sudden 0.5 s RMS step (above 4.5 dB), excessive stretch
+              (above 8%), harmonic clash, or dual-drum overlap, −0.15 for onset-flux drum clash
+              (above 1.38×), and −0.10 for phrase misalignment. On top of raw DSP gates, a
+              psychoacoustic critic adds vectorized Sethares / Plomp-Levelt sensory roughness (60
+              Hz–6 kHz), a 12 × 12 semitone cross-chroma dissonance matrix, and Bark-band masking.
             </li>
             <li>
               <strong>0.30 × MIR Compatibility:</strong> Weighted blend of Camelot harmonic distance
@@ -197,36 +204,58 @@ export default function Article() {
               and timbre cosine similarity (0.20).
             </li>
             <li>
-              <strong>0.20 × Phrase Craft &amp; Section Handoff:</strong> Rewards valid phrase
-              overlap lengths, cue bounds, bar-4 alignment, technique-to-audio fit, structural
-              section handoff quality, and CDJ primitive usage.
+              <strong>0.20 × Audio-Aware Phrase Craft:</strong> Scores valid phrase overlap lengths,
+              cue bounds, bar-1 phrase landing, section handoff quality, and audio-conditioned CDJ
+              moves (rewarding loops, stem holds, and exit FX when they fit the audio context rather
+              than blindly rewarding them on every pair).
             </li>
           </ul>
 
-          <h3>Reward Hacks Discovered During Training</h3>
+          <h3>Calibrating the Verifier (Defect Gym) &amp; Proxy Parity</h3>
 
           <p>
-            Watching raw RL rollouts quickly surfaced three classic reward hacks that I had to patch
-            directly in the verifier:
+            Before running a single RL step, I built <code>defect_gym.py</code>—a synthetic
+            electronic-track generator that injects controlled defects (beat drift, vocal clash,
+            sub-bass excess, clipping, LUFS jumps, phrase misalignment) to unit-test verifier
+            sensitivity and threshold calibration. Separately, running full Demucs 4-stem separation
+            on every online GRPO rollout is too slow, so training scores rollouts rendered through a
+            fast 22.05 kHz HPSS proxy across 6 parallel workers while final evaluation renders at
+            44.1 kHz stereo with <code>htdemucs</code>. Maintaining strict feature parity (
+            <code>hold_a_stem</code>, <code>exit_fx</code>, loop boundaries) between the HPSS proxy
+            and Demucs target was essential so reward gains transferred zero-shot to full-quality
+            renders.
+          </p>
+
+          <h3>Reward Hacks &amp; Verifier Bugs Patched During Training</h3>
+
+          <p>
+            Inspecting high-reward rollouts in <code>raw_traces.jsonl</code> caught five concrete
+            loopholes that I patched directly in the scorer:
           </p>
 
           <ul>
             <li>
               <strong>The 4-beat fade-out hack:</strong> Left unconstrained, the policy minimized
-              vocal and drum clash by collapsing overlaps to 4–8 beats—technically zero clash,
-              musically an abrupt cut. Patch: hard-gated club blends to 24–64 beat phrase multiples,
-              reserving 4–16 beat overlaps strictly for <code>quick_cut</code>.
+              vocal and drum clash by collapsing overlaps to 4–8 beats. Patch: hard-gated club
+              blends to 24–64 beat phrase multiples, reserving 4–16 beats strictly for{" "}
+              <code>quick_cut</code>.
             </li>
             <li>
-              <strong>The midpoint-lock drift hack:</strong> Global onset cross-correlation can
-              report near-zero lag even when two tracks linearly drift apart at the edges of a
-              32-beat blend. Patch: switched the verifier to{" "}
-              <M>{"\\max(\\text{global lag},\\, p_{75}\\text{ over }2.5\\text{ s sliding windows})"}</M>.
+              <strong>The <code>quick_cut</code> DSL-override loophole:</strong> The policy could
+              label a transition <code>quick_cut</code> to trigger verifier exemptions while still
+              emitting a full <code>dsl_program</code>. Patch: disabled <code>quick_cut</code>{" "}
+              exemptions whenever a custom DSL program overrides the style.
             </li>
             <li>
-              <strong>End-of-track cueing:</strong> Policies occasionally cued near the very end of
-              Deck A so the overlap ran into silence, artificially dodging clash penalties. Patch:
-              enforced{" "}
+              <strong>Midpoint-lock drift &amp; half-beat false positives:</strong> Global onset
+              cross-correlation hid linear edge drift and occasionally flagged offbeat subdivisions
+              as drift. Patch: switched to{" "}
+              <M>{"\\max(\\text{global lag},\\, p_{75}\\text{ over }2.5\\text{ s sliding windows})"}</M>{" "}
+              with half-beat lag folding.
+            </li>
+            <li>
+              <strong>End-of-track cueing:</strong> Policies occasionally cued near the end of Deck
+              A so the overlap ran into silence to dodge clash penalties. Patch: enforced{" "}
               <M>{"\\text{cue\\_out} + \\text{overlap} \\le N_{\\text{beats}} - 4"}</M> in the craft
               score.
             </li>
@@ -245,10 +274,12 @@ export default function Article() {
           <p>
             For track-selection priors and schema discipline, I mined 4,611 train / 560 val / 744
             test DJ-disjoint house transitions from MixesDB alongside 121 Archive.org house sets
-            (1,532 transitions). Stage 1 SFT (learning rate <M>{"2 \\times 10^{-4}"}</M>, 5% linear
-            warmup with cosine decay to 0.1×, batch size 32, 2 epochs) locked in strict JSON
-            formatting and basic BPM/Camelot transitions. Stage 2 DPO (<M>{"\\beta = 0.1"}</M>,
-            learning rate <M>{"10^{-5}"}</M>) trained explicit preference margins{" "}
+            (1,532 transitions), conditioned on a structured <code>SetBrief</code> with DJ-identity
+            dropout so the policy learned general mixing structure instead of memorizing specific
+            DJs. Stage 1 SFT (learning rate <M>{"2 \\times 10^{-4}"}</M>, 5% linear warmup with
+            cosine decay to 0.1×, batch size 32, 2 epochs) locked in strict JSON formatting and
+            basic BPM/Camelot transitions. Stage 2 DPO (<M>{"\\beta = 0.1"}</M>, learning rate{" "}
+            <M>{"10^{-5}"}</M>) trained on mined hard negatives with explicit preference margins{" "}
             <M>
               {
                 "\\beta\\big[(\\log \\pi(y_w\\mid x) - \\log \\pi_{\\text{ref}}(y_w\\mid x)) - (\\log \\pi(y_l\\mid x) - \\log \\pi_{\\text{ref}}(y_l\\mid x))\\big]"
@@ -263,9 +294,10 @@ export default function Article() {
           <p>
             For live audio RL, I curated a separate Creative Commons Stage 1 audio pool of 83
             verified electronic/house tracks from MTG-Jamendo (69 train / 14 val, 118–135 BPM, zero
-            track overlap). Text-only track cards got surprisingly far on BPM and key math, but a
-            blind model is still guessing when it chooses where a vocal clears or how hard a kick
-            hits.
+            track overlap), curriculum-sampling pair tasks within 5% BPM stretch (falling back to
+            8%) so early rollouts focused on learnable blends rather than impossible tempo gaps.
+            Text-only track cards got surprisingly far on BPM and key math, but a blind model is
+            still guessing when it chooses where a vocal clears or how hard a kick hits.
           </p>
 
           <p>
