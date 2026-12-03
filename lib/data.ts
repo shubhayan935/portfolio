@@ -262,8 +262,8 @@ export const projectsData = [
 export const writingData = [
   {
     id: 0,
-    title: "Posttraining an AI DJ",
-    description: "Posttraining an audio-native model to DJ with RL and a deterministic CDJ harness",
+    title: "Post-Training an AI DJ",
+    description: "Post-training an audio-native model to DJ with RL and a deterministic CDJ harness",
     date: "27 Nov 2026",
     url: "/writing/jdawginator"
   },

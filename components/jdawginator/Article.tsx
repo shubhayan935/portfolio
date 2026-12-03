@@ -176,6 +176,8 @@ export default function Article() {
             away audio quality for metadata fit or vice versa:
           </p>
 
+          <M display>{"R = 0.50\\, R_{\\text{qa}} + 0.30\\, R_{\\text{compat}} + 0.20\\, R_{\\text{craft}} \\in [0, 1]"}</M>
+
           <ul>
             <li>
               <strong>0.50 × Verifiable DSP &amp; Psychoacoustic QA:</strong> Starts at 1.0 on the
@@ -269,15 +271,15 @@ export default function Article() {
             DJs. Stage 1 SFT (learning rate <M>{"2 \\times 10^{-4}"}</M>, 5% linear warmup with
             cosine decay to 0.1×, batch size 32, 2 epochs) locked in strict JSON formatting and
             basic BPM/Camelot transitions. Stage 2 DPO (<M>{"\\beta = 0.1"}</M>, learning rate{" "}
-            <M>{"10^{-5}"}</M>) trained on mined hard negatives with explicit preference margins{" "}
-            <M>
-              {
-                "\\beta\\big[(\\log \\pi(y_w\\mid x) - \\log \\pi_{\\text{ref}}(y_w\\mid x)) - (\\log \\pi(y_l\\mid x) - \\log \\pi_{\\text{ref}}(y_l\\mid x))\\big]"
-              }
-            </M>{" "}
-            to push the policy away from harmonic clashes and bad phrasing before entering online
-            audio RL.
+            <M>{"10^{-5}"}</M>) trained on mined hard negatives to maximize the implicit reward
+            margin between chosen and rejected transitions before entering online audio RL:
           </p>
+
+          <M display>
+            {
+              "\\Delta_{\\text{DPO}}(x, y_w, y_l) = \\beta \\left[ \\log \\frac{\\pi_\\theta(y_w \\mid x)}{\\pi_{\\text{ref}}(y_w \\mid x)} - \\log \\frac{\\pi_\\theta(y_l \\mid x)}{\\pi_{\\text{ref}}(y_l \\mid x)} \\right]"
+            }
+          </M>
 
           <h3>Stage 3: Audio-Native Multimodal GRPO on Tinker</h3>
 
@@ -298,10 +300,11 @@ export default function Article() {
             timelines. Each GRPO step samples <M>{"G = 4"}</M> rollouts per prompt at temperature
             0.85, renders every candidate in parallel across a 6-worker thread pool at 22.05 kHz
             (fast enough for online RL; final eval renders at 44.1 kHz stereo with Demucs), scores
-            the actual audio, and computes zero-mean, unit-std group-relative advantages{" "}
-            <M>{"A_i = (r_i - \\mu_g) / (\\sigma_g + \\varepsilon)"}</M>, dropping zero-variance
-            groups so flat batches don&apos;t inject gradient noise.
+            the actual audio, and computes zero-mean, unit-std group-relative advantages (dropping
+            zero-variance groups so flat batches don&apos;t inject gradient noise):
           </p>
+
+          <M display>{"A_i = \\frac{r_i - \\mu_g}{\\sigma_g + \\varepsilon}, \\quad i \\in \\{1, \\dots, G\\}"}</M>
 
           <p>
             One non-obvious systems detail made multimodal RL work cleanly: flattening a prompt into
