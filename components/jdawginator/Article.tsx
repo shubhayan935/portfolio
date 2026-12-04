@@ -48,7 +48,7 @@ export default function Article() {
         <article className="jd-prose min-w-0 max-w-[700px] border-t border-white/15 pt-4">
           <p>
             I recently got into DJing, and the more time I spent behind the decks, the more it
-            looked like an ideal post-training problem. Most of a good club transition is
+            looked like an ideal post-training playground. Most of a good club transition is
             mechanical: beatmatching, phrase grids, EQ crossovers, and beat-exact loops. The hard
             part is taste: choosing compatible songs, listening to two tracks, hearing where a vocal
             clears, and deciding when to strip stems or ride a loop into the drop.
