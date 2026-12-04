@@ -28,7 +28,7 @@ const SECTIONS = [
 
 export default function Article() {
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-40 pt-14 md:px-8">
+    <main className="mx-auto max-w-6xl px-5 pb-40 pt-6 md:px-8 md:pt-8">
       <div className="grid gap-10 md:grid-cols-[180px_1fr]">
         <aside className="space-y-6 border-t border-white/15 pt-4 text-[13px] text-white/55 md:sticky md:top-24 md:self-start">
           <div className="space-y-4">
@@ -67,9 +67,8 @@ export default function Article() {
               Pioneer CDJ-3000s
             </a>
             , and trained an audio-native LoRA policy on-policy against a verifier that scores the
-            actual rendered audio. Hit play above and the set keeps running while you read: every
-            transition you are hearing was planned one-shot by the model at temperature 0, with zero
-            human intervention.
+            actual rendered audio. The set playing on this page, every transition you are hearing
+            was made one-shot by the model, with zero human intervention.
           </p>
 
           <p>

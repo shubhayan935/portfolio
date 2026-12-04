@@ -79,7 +79,7 @@ export function Player({ engine, title, subtitle }: { engine: AudioEngine; title
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 whitespace-nowrap text-[11px] uppercase tracking-[0.14em] text-white/60">
           <span className={`inline-block size-1.5 ${playing ? "animate-pulse bg-[#ff2b3b]" : "bg-white/40"}`} />
-          <span>{playing ? "On air" : "Tune in"}</span>
+          <span>{playing ? "Playing" : "Listen"}</span>
           <span className="text-white/30">/</span>
           <span className="truncate">{subtitle}</span>
         </div>
@@ -116,7 +116,7 @@ export function MiniPlayer({ engine, title, visible }: { engine: AudioEngine; ti
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-white/55">
             <span className={`inline-block size-1.5 ${playing ? "animate-pulse bg-[#ff2b3b]" : "bg-white/40"}`} />
-            {playing ? "On air" : "Paused"} · {fmt(time)}
+            {playing ? "Playing" : "Paused"} · {fmt(time)}
           </div>
           <div className="truncate font-garnett text-sm">{title}</div>
         </div>

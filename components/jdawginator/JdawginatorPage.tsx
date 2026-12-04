@@ -12,8 +12,8 @@ const ClubCanvas = dynamic(() => import("./ClubCanvas"), { ssr: false })
 
 export const SET = {
   src: "/jdawginator/set.mp3",
-  title: "AI DJ · Live",
-  subtitle: "Live DJ set",
+  title: "AI DJ Set",
+  subtitle: "One-shot RL mix",
 }
 
 const SHOTS: { name: ShotName; label: string }[] = [
@@ -84,7 +84,7 @@ export default function JdawginatorPage() {
         <Link href="/#writing" className="text-xs uppercase tracking-[0.16em] text-white/60 transition-colors hover:text-white">Writing</Link>
       </nav>
 
-      <header ref={headerRef} className="relative hidden h-[100svh] min-h-[620px] w-full overflow-hidden bg-[#030205] md:block">
+      <header ref={headerRef} className="relative hidden h-[74svh] min-h-[480px] max-h-[680px] w-full overflow-hidden bg-[#030205] md:block">
         {engine && mobile === false && <ClubCanvas engine={engine} onReady={onReady} />}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-black/50 to-transparent" />
@@ -119,14 +119,14 @@ export default function JdawginatorPage() {
           <svg viewBox="0 0 24 24" className="size-4 animate-bounce" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </button>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-14 md:px-8 md:pb-14">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-10 md:px-8 md:pb-10">
           <div className="mx-auto flex max-w-6xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
+            <div className="min-w-0 flex-1">
               <div className="text-[11px] uppercase tracking-[0.18em] text-white/60">Writing · Research</div>
               <h1 className="mt-2 font-garnett text-4xl font-medium leading-[0.98] md:text-6xl">Shubhayan&apos;s AI DJ</h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">Post-training an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
+              <p className="mt-3 text-sm leading-relaxed text-white/70 lg:whitespace-nowrap">Post-training an audio-native model to DJ with RL and a deterministic CDJ harness.</p>
             </div>
-            <div className="w-full max-w-[500px] lg:w-[500px]">
+            <div className="w-full shrink-0 max-w-[500px] lg:w-[480px]">
               {engine && mobile === false && <Player engine={engine} title={SET.title} subtitle={SET.subtitle} />}
               <div className="pointer-events-auto mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">
                 <button
