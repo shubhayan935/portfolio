@@ -35,7 +35,6 @@ export default function JdawginatorPage() {
   const club = useRef<Club | null>(null)
   const [shot, setShot] = useState<{ shot: ShotName; auto: boolean }>({ shot: "floor", auto: true })
   const [headerVisible, setHeaderVisible] = useState(true)
-  const [atTop, setAtTop] = useState(true)
   const [playing, setPlaying] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const [mobile, setMobile] = useState<boolean | null>(null)
@@ -62,12 +61,6 @@ export default function JdawginatorPage() {
     return () => { clearInterval(id); engine.el.removeEventListener("play", on); engine.el.removeEventListener("pause", on); engine.pause() }
   }, [engine])
 
-  useEffect(() => {
-    const on = () => setAtTop(window.scrollY < 80)
-    on()
-    window.addEventListener("scroll", on, { passive: true })
-    return () => window.removeEventListener("scroll", on)
-  }, [])
 
   useEffect(() => {
     const el = headerRef.current
@@ -104,20 +97,6 @@ export default function JdawginatorPage() {
           </button>
         )}
 
-        <button
-          onClick={() => {
-            const el = document.getElementById("read")
-            el?.scrollIntoView({ behavior: "smooth" })
-            el?.focus({ preventScroll: true })
-          }}
-          className={`absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-white/55 transition-opacity duration-500 hover:text-white ${atTop ? "opacity-100" : "pointer-events-none opacity-0"}`}
-          aria-label="Scroll to read the article"
-          tabIndex={atTop ? 0 : -1}
-          aria-hidden={!atTop}
-        >
-          Scroll to read
-          <svg viewBox="0 0 24 24" className="size-4 animate-bounce" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-10 md:px-8 md:pb-10">
           <div className="mx-auto flex max-w-6xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -157,7 +136,7 @@ export default function JdawginatorPage() {
         {engine && mobile && <div className="mt-6"><Player engine={engine} title={SET.title} subtitle={SET.subtitle} /></div>}
       </div>
 
-      <div id="read" tabIndex={-1} className="scroll-mt-10 outline-none">
+      <div id="read">
         <Article />
       </div>
 
