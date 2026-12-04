@@ -45,14 +45,6 @@ export default function ArticleContents({ sections }: { sections: { id: string; 
           <li key={s.id} ref={(el) => { items.current[i] = el }}>
             <a
               href={`#${s.id}`}
-              onClick={(e) => {
-                const el = document.getElementById(s.id)
-                if (!el) return
-                e.preventDefault()
-                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
-                window.history.replaceState(null, "", `#${s.id}`)
-              }}
               aria-current={i === active ? "location" : undefined}
               className={`block transition-colors duration-300 hover:text-white ${i === active ? "text-white" : "text-white/45"}`}
             >
