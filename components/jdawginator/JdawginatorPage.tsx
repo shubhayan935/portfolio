@@ -92,7 +92,7 @@ export default function JdawginatorPage() {
         {!playing && engine && (
           <button
             onClick={() => engine.play()}
-            className="group absolute left-1/2 top-[42%] flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-3 border border-white/25 bg-black/45 px-5 py-3 backdrop-blur-md transition-colors hover:border-white/60"
+            className="group absolute left-1/2 top-[42%] hidden -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-3 border border-white/25 bg-black/45 px-5 py-3 backdrop-blur-md transition-colors hover:border-white/60 lg:flex"
           >
             <span className="flex size-9 items-center justify-center bg-white text-black transition-transform group-hover:scale-105">
               <svg viewBox="0 0 24 24" className="size-4 translate-x-[1px]" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
