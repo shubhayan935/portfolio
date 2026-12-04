@@ -37,7 +37,9 @@ const beamFrag = /* glsl */ `
     float near = smoothstep(0.0, 0.04, vAlong);
     float haze = 0.45 + 0.75 * noise(vW * 0.09 + vec3(0.0, uTime * 0.25, uTime * 0.1));
     float floorFade = smoothstep(-0.5, 3.0, vW.y);
-    float a = uIntensity * edge * fall * near * haze * floorFade * 0.55;
+    float overCrowd = smoothstep(-29.0, -25.0, vW.z);
+    float headFade = mix(1.0, smoothstep(10.5, 15.0, vW.y), overCrowd);
+    float a = uIntensity * edge * fall * near * haze * floorFade * headFade * 0.55;
     gl_FragColor = vec4(uColor * a, 1.0);
   }
 `
@@ -136,7 +138,7 @@ export function buildLasers(scene: THREE.Scene) {
   const geo = new THREE.CylinderGeometry(0.06, 0.18, 150, 6, 1, true)
   geo.translate(0, -75, 0)
   geo.rotateX(-Math.PI / 2)
-  const origins = [new THREE.Vector3(-14, 33, -42.5), new THREE.Vector3(14, 33, -42.5), new THREE.Vector3(0, 8.5, -30.6)]
+  const origins = [new THREE.Vector3(-14, 33, -42.5), new THREE.Vector3(14, 33, -42.5), new THREE.Vector3(0, 37.5, -42.5)]
   origins.forEach((o, oi) => {
     for (let k = 0; k < 9; k++) {
       const mat = new THREE.MeshBasicMaterial({ color: 0x000000, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })

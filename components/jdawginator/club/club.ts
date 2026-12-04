@@ -92,6 +92,7 @@ export function createClub(canvas: HTMLCanvasElement, engine: AudioEngine, opts:
 
   const fixtures = buildFixtures(scene)
   const lasers = buildLasers(scene)
+  const LASER_CLEAR_Y = 15
   const mirror = buildMirrorball(scene, new THREE.Vector3(0, 33, 2))
   const haze = buildHaze(scene)
   const backlight = buildBacklight(scene, STAGE.z1 + 0.6, STAGE.h, STAGE.x1 - STAGE.x0 + 24, 22)
@@ -219,7 +220,7 @@ export function createClub(canvas: HTMLCanvasElement, engine: AudioEngine, opts:
     const t = fx.target
     if (fx.kind === "floor") {
       const side = fx.pos.x < 0 ? -1 : 1
-      if (level === "peak" && move !== "fan") t.set(fx.pos.x * 0.4 + 30 * Math.sin(b * Math.PI / 4 + i), 2, 10 + 20 * Math.sin(b * Math.PI / 8 + i * 0.7))
+      if (level === "peak" && move !== "fan") t.set(fx.pos.x * 0.4 + 30 * Math.sin(b * Math.PI / 4 + i), 22, 10 + 20 * Math.sin(b * Math.PI / 8 + i * 0.7))
       else t.set(fx.pos.x + side * (10 + 18 * Math.sin(b * Math.PI / 16 + i)), ROOM.h, fx.pos.z + 40 + 18 * Math.cos(b * Math.PI / 12 + i * 1.3))
       return
     }
@@ -323,8 +324,16 @@ export function createClub(canvas: HTMLCanvasElement, engine: AudioEngine, opts:
       const spread = 0.13 * (0.6 + 0.4 * Math.sin(b * Math.PI / 8))
       const sweep = Math.sin(b * Math.PI / 4 + l.side * 2) * 0.5
       const yaw = (l.k - 4) * spread + sweep
-      const pitch = l.side === 2 ? -0.02 + 0.04 * Math.sin(b * Math.PI / 2 + l.k) : -0.22 + 0.12 * Math.sin(b * Math.PI / 8 + l.k * 0.4)
-      l.mesh.rotation.set(-pitch, yaw + (l.side === 0 ? 0.25 : l.side === 1 ? -0.25 : 0), 0, "YXZ")
+      const pitch = l.side === 2 ? -0.12 + 0.06 * Math.sin(b * Math.PI / 2 + l.k) : -0.22 + 0.12 * Math.sin(b * Math.PI / 8 + l.k * 0.4)
+      const yawT = yaw + (l.side === 0 ? 0.25 : l.side === 1 ? -0.25 : 0)
+      // keep beams above the crowd: clamp the downward angle so each beam reaches a wall above head height
+      const o = l.origin, hx = Math.sin(yawT), hz = Math.cos(yawT)
+      let reach = hz > 0 ? (ROOM.z1 - o.z) / hz : Infinity
+      if (hx > 0) reach = Math.min(reach, (ROOM.x1 - o.x) / hx)
+      else if (hx < 0) reach = Math.min(reach, (ROOM.x0 - o.x) / hx)
+      const down = Math.min(-pitch, Math.atan((o.y - LASER_CLEAR_Y) / reach))
+      l.mesh.rotation.set(down, yawT, 0, "YXZ")
+      l.mesh.scale.z = Math.min(150, reach / Math.cos(down)) / 150
       const chase = Math.floor(b * 2 + l.k) % 3 !== 0 ? 1 : 0.2
       const lc = paletteIdx % 3 === 0 ? tmpC.set("#22ff55") : paletteIdx % 3 === 1 ? tmpC.set("#ff1e3c") : tmpC.copy(colA)
       l.mat.color.copy(lc).multiplyScalar(laserOn ? 2.2 * chase * (0.6 + 0.4 * f.high) : 0)
