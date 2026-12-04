@@ -107,10 +107,10 @@ export default function JdawginatorPage() {
             </div>
             <div className="w-full shrink-0 max-w-[500px] lg:w-[480px]">
               {engine && mobile === false && <Player engine={engine} title={SET.title} subtitle={SET.subtitle} />}
-              <div className="pointer-events-auto mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">
+              <div className="pointer-events-auto mt-2 flex flex-wrap gap-1.5">
                 <button
                   onClick={() => { club.current?.setAuto(); setShot((s) => ({ ...s, auto: true })) }}
-                  className={`cursor-pointer whitespace-nowrap border px-1 py-1 text-center text-[11px] uppercase tracking-[0.12em] transition-colors ${shot.auto ? "border-white bg-white text-black" : "border-white/20 text-white/70 hover:border-white/50"}`}
+                  className={`flex-auto cursor-pointer whitespace-nowrap border px-2.5 py-1.5 text-center text-[10.5px] uppercase tracking-[0.08em] transition-colors ${shot.auto ? "border-white bg-white text-black" : "border-white/20 text-white/70 hover:border-white/50"}`}
                 >
                   Auto cam
                 </button>
@@ -118,7 +118,7 @@ export default function JdawginatorPage() {
                   <button
                     key={s.name}
                     onClick={() => { club.current?.setShot(s.name); setShot({ shot: s.name, auto: false }) }}
-                    className={`cursor-pointer whitespace-nowrap border px-1 py-1 text-center text-[11px] uppercase tracking-[0.12em] transition-colors ${!shot.auto && shot.shot === s.name ? "border-white bg-white text-black" : "border-white/20 text-white/70 hover:border-white/50"}`}
+                    className={`flex-auto cursor-pointer whitespace-nowrap border px-2.5 py-1.5 text-center text-[10.5px] uppercase tracking-[0.08em] transition-colors ${!shot.auto && shot.shot === s.name ? "border-white bg-white text-black" : "border-white/20 text-white/70 hover:border-white/50"}`}
                   >
                     {s.label}
                   </button>
