@@ -318,7 +318,7 @@ export function ExternalBenchmarkTable() {
   return (
     <Figure
       label="Table 3"
-      title="AI DJ vs. Apple Music AutoMix vs. Spotify"
+      title="My AI DJ vs. Apple Music AutoMix vs. Spotify"
       aside={<span className="text-[12px] text-white/40">Scores pending final run</span>}
       caption={
         <>

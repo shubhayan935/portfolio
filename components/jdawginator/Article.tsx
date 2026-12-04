@@ -21,7 +21,6 @@ const SECTIONS = [
   { id: "post-training", label: "SFT → DPO → GRPO" },
   { id: "ablations", label: "Ablations & Results" },
   { id: "benchmarks", label: "Benchmarks" },
-  { id: "failures", label: "Failure Modes" },
   { id: "learnings", label: "Learnings" },
   { id: "conclusion", label: "Conclusion" },
 ]
@@ -73,36 +72,51 @@ export default function Article() {
 
           <p>
             The rest of this post covers the post-training design from first principles: how I
-            formulated DJing as an RL problem, why the action space and deterministic CDJ harness
-            had to co-evolve, how I engineered a verifiable DSP and psychoacoustic reward to kill
-            reward hacking, how SFT → DPO → audio-native GRPO on Tinker unlocked behaviors text-only
-            models missed, where pure GRPO still mode-collapses, and how the model scores against
-            Apple Music AutoMix and Spotify.
+            formulated DJing as an RL problem, how the action space and deterministic CDJ harness
+            had to evolve, how I built a verifiable DSP and psychoacoustic reward to kill reward
+            hacking, how SFT → DPO → audio-native GRPO on{" "}
+            <a
+              href="https://thinkingmachines.ai/tinker/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Tinker
+            </a>{" "}
+            unlocked behaviors text-only models missed, where pure GRPO still mode-collapses, and
+            how the final model scores against Apple Music AutoMix and Spotify.
           </p>
 
           <h2 id="action-space">Post-Training Formulation: State, Action Space &amp; Policy Split</h2>
 
           <p>
-            The highest-leverage decision in any RL project happens before the first gradient step:
-            choosing the boundary between the learned policy and the deterministic environment.
-            Asking a neural network to predict raw audio samples for a DJ transition is paying
-            probabilistic error for operations (WSOLA time-stretching, sub-160 Hz kick
-            phase-locking, Demucs stem crossovers, loudness matching) that deterministic DSP already
-            solves with zero hallucination.
+            The most important decision in any RL project (or even any applied AI system) is even
+            before the first gradient step: choosing the boundary between the learned policy (model)
+            and the deterministic environment (harness). Asking a neural network to predict raw
+            audio samples for a song-pair transition is inviting stochasticity for operations (WSOLA
+            time-stretching, sub-160 Hz kick phase-locking, Demucs stem crossovers, loudness
+            matching) that deterministic DSP already solves with zero hallucination.
           </p>
 
           <p>
-            Instead, I formulated each transition as a single-step contextual bandit over a
+            Instead, I formulated each transition as a single-step contextual bandit over
             structured, verifiable control language:
           </p>
 
           <ul>
             <li>
-              <strong>Observation (State):</strong> An <code>AudioTrackCard</code> for Deck A and
-              Deck B (or an 8-track candidate crate) containing tempo, Camelot key, timbre
+              <strong>Observation (State):</strong> An <code>AudioTrackCard</code> object for Deck A
+              and Deck B (or an 8-track candidate crate) containing tempo, Camelot key, timbre
               embeddings, vocal activity, and a bar-1 phrase-aligned <code>TrackSection</code>{" "}
               timeline, paired with raw 16 kHz mono WAV cue snippets injected directly into the
-              prompt as <code>DmelChunk</code> audio spans.
+              prompt as{" "}
+              <a
+                href="https://tinker-docs.thinkingmachines.ai/tinker/api-reference/types/dmelchunk/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <code>DmelChunk</code>
+              </a>{" "}
+              audio spans.
             </li>
             <li>
               <strong>Action Space (<code>CDJProgram</code>):</strong> A compact JSON plan
@@ -120,7 +134,7 @@ export default function Article() {
 
           <ArchitectureDiagram />
 
-          <h2 id="environment">The RL Environment: Why the Harness Had to Co-Evolve</h2>
+          <h2 id="environment">The RL Environment: How the Harness Had to Evolve</h2>
 
           <p>
             A policy can only get as good as the action space it controls. Every major jump in
@@ -140,7 +154,15 @@ export default function Article() {
             </li>
             <li>
               <strong>Sub-160 Hz kick phase lock (and fixing loop-roll bias):</strong> Matching BPM
-              via WSOLA still leaves audible double-kick flamming from beat-tracker jitter, so the
+              via{" "}
+              <a
+                href="https://www.practicesession.app/blog/wsola-deep-dive/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WSOLA
+              </a>{" "}
+              still leaves audible double-kick flamming from beat-tracker jitter, so the
               harness low-passes both decks at 160 Hz and cross-correlates onset envelopes over{" "}
               <M>{"\\pm 0.5"}</M> beats. When I added 16 → 8 → 4 loop tightening on Deck A,
               correlation initially locked onto the accelerated roll and pulled the whole mix
@@ -162,17 +184,18 @@ export default function Article() {
           <h2 id="scoring">Scoring the Mixes: Verifiable Reward &amp; Defect Gym</h2>
 
           <p>
-            In post-training, the scorer is the real specification. Building a reliable RL pipeline
-            meant turning subjective &ldquo;does this transition sound clean?&rdquo; into a fast,
-            deterministic reward <M>{"R \\in [0, 1]"}</M> computed directly on rendered audio, and
-            verifying the scorer itself before trusting it to drive gradient updates.
+            In my opinion, this was the most important part of this process. Honestly, creating the
+            eval mechanism is the most important step in any project. Beyond me just listening to a
+            mix or entire set produced by a post-trained model snapshot, and reacting with
+            &ldquo;this is a banger&rdquo; vs &ldquo;meh could be better,&rdquo; how do you actually
+            mathematically score a DJ?
           </p>
 
           <h3>Three-Part Reward Decomposition</h3>
 
           <p>
-            Every rollout is scored across three orthogonal terms so the policy can&apos;t trade
-            away audio quality for metadata fit or vice versa:
+            Every rollout is scored across three orthogonal terms to balance audio quality and
+            metadata fit:
           </p>
 
           <M display>{"R = 0.50\\, R_{\\text{qa}} + 0.30\\, R_{\\text{compat}} + 0.20\\, R_{\\text{craft}} \\in [0, 1]"}</M>
@@ -205,23 +228,29 @@ export default function Article() {
           <h3>Calibrating the Verifier (Defect Gym) &amp; Proxy Parity</h3>
 
           <p>
-            Before running a single RL step, I built <code>defect_gym.py</code>, a synthetic
-            electronic-track generator that injects controlled defects (beat drift, vocal clash,
-            sub-bass excess, clipping, LUFS jumps, phrase misalignment) to unit-test verifier
-            sensitivity and threshold calibration. Separately, running full Demucs 4-stem separation
-            on every online GRPO rollout is too slow, so training scores rollouts rendered through a
-            fast 22.05 kHz HPSS proxy across 6 parallel workers while final evaluation renders at
-            44.1 kHz stereo with <code>htdemucs</code>. Maintaining strict feature parity (
-            <code>hold_a_stem</code>, <code>exit_fx</code>, loop boundaries) between the HPSS proxy
-            and Demucs target was essential so reward gains transferred zero-shot to full-quality
-            renders.
+            Before running a single RL step, I built a synthetic electronic-track generator that
+            injects controlled defects (beat drift, vocal clash, sub-bass excess, clipping, LUFS
+            jumps, phrase misalignment) to unit-test verifier sensitivity and threshold calibration.
+            Separately, running full Demucs 4-stem separation on every online GRPO rollout is too
+            slow, so training scores rollouts rendered through a fast 22.05 kHz HPSS proxy across 6
+            parallel workers while final evaluation renders at 44.1 kHz stereo with{" "}
+            <a
+              href="https://github.com/pamudu123/HTDemucs"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <code>htdemucs</code>
+            </a>
+            . Maintaining strict feature parity (<code>hold_a_stem</code>, <code>exit_fx</code>,
+            loop boundaries) between the HPSS proxy and Demucs target was essential so reward gains
+            transferred zero-shot to full-quality renders.
           </p>
 
           <h3>Reward Hacks &amp; Verifier Bugs Patched During Training</h3>
 
           <p>
-            Inspecting high-reward rollouts in <code>raw_traces.jsonl</code> caught five concrete
-            loopholes that I patched directly in the scorer:
+            Reading high-reward rollout traces, I caught five concrete loopholes that I patched
+            directly in the scorer:
           </p>
 
           <ul>
@@ -306,16 +335,14 @@ export default function Article() {
           <M display>{"A_i = \\frac{r_i - \\mu_g}{\\sigma_g + \\varepsilon}, \\quad i \\in \\{1, \\dots, G\\}"}</M>
 
           <p>
-            One non-obvious systems detail made multimodal RL work cleanly: flattening a prompt into
-            integer token IDs when building <code>importance_sampling</code> datums strips out the
-            raw <code>DmelChunk</code> audio spans. Instead, I preserve{" "}
+            One non-obvious systems detail made this multimodal RL work cleanly: flattening a prompt
+            into integer token IDs when building <code>importance_sampling</code> datums strips out
+            the raw <code>DmelChunk</code> audio spans. Instead, I preserve{" "}
             <code>prompt_mi.chunks</code> verbatim, append{" "}
             <code>EncodedTextChunk(tokens=c_toks[:-1])</code>, and zero-mask the exact prompt span
             length (<M>{"\\sum \\text{len}(\\text{chunk}) - 1"}</M>) in both the logprob and
             advantage vectors so policy gradients update only the audio-conditioned completion
-            tokens. Every rollout (prompt, audio clip metadata, raw completion, parsed plan, reward
-            breakdown, QA flags, and advantage) is logged to <code>raw_traces.jsonl</code> for
-            post-mortem inspection.
+            tokens.
           </p>
 
           <h2 id="ablations">Training Dynamics &amp; Text-Only vs. Audio-Native Ablations</h2>
@@ -330,12 +357,12 @@ export default function Article() {
           <PostTrainingAblationTable />
 
           <p>
-            The clearest qualitative proof came on unseen validation pair{" "}
-            <code>1003417 → 1003517</code>. Both <code>SFT-v2</code> and text-only GRPO (Step A)
-            selected the vocal <code>groove</code> cue at beat <code>b160</code> because it looked
-            fine on paper. Audio-native GRPO (Step B) heard the vocal density in the cue clip and
-            shifted to a mid-song instrumental <code>buildup</code> cue at <code>b448</code>{" "}
-            (195.5 s), scoring 0.978 total reward with 0.0 ms beat drift and zero vocal clash.
+            The clearest qualitative proof came on a specific set of unseen validation pairs. Both{" "}
+            <code>SFT-v2</code> and text-only GRPO (Step A) selected the vocal <code>groove</code>{" "}
+            cue at beat <code>b160</code> because it looked fine on paper. Audio-native GRPO (Step
+            B) heard the vocal density in the cue clip and shifted to a mid-song instrumental{" "}
+            <code>buildup</code> cue at <code>b448</code> (195.5 s), scoring 0.978 total reward with
+            0.0 ms beat drift and zero vocal clash.
           </p>
 
           <p>
@@ -356,67 +383,32 @@ export default function Article() {
           <p>
             Training reward proves a policy fits its verifier; it doesn&apos;t prove it beats
             production auto-mixers. To benchmark my model objectively, I score it alongside Apple
-            Music AutoMix and Spotify through the exact same single-mix DSP and psychoacoustic
+            Music AutoMix and Spotify DJs through the exact same single-mix DSP and psychoacoustic
             evaluator on final stereo output, with no internal-stem privilege for my own renderer.
           </p>
 
           <ExternalBenchmarkTable />
 
-          <h2 id="failures">Post-Training Failure Modes (and What I&apos;m Fixing for v5)</h2>
-
-          <p>
-            The most instructive parts of any RL run are the failure modes the verifier didn&apos;t
-            prevent. Three concrete issues stand out in <code>base-dj-v4</code>:
-          </p>
-
-          <ol>
-            <li>
-              <strong>GRPO mode collapse (reward exploitation vs. entropy):</strong> Optimizing a
-              single scalar reward without a diversity prior caused <code>base-dj-v4</code> to
-              converge on a single high-reward attractor: <code>loop_a_beats=8</code> +{" "}
-              <code>hpf_echo_out</code> on nearly every pair. It scores well on the verifier, but a
-              real DJ varies their palette across drop swaps, 64-beat hypnotic blends, acapella
-              bridges, and filter sweeps. For v5, I&apos;m adding a balanced multi-technique DSL SFT
-              warm-start prior to audio-conditional GRPO and widening the <code>DmelChunk</code>{" "}
-              listening window from 3 s to 8 s (a full 4-bar phrase) so the policy has enough
-              temporal context to condition style on the actual phrasing.
-            </li>
-            <li>
-              <strong>Reward misspecification on large BPM gaps:</strong> On the 128 → 142 BPM
-              stress test (<em>My Place → I Need You</em>), the beat-drift weight was strong enough
-              that pure RL hit 0.0 ms drift by stretching Track B down by −10%, which is technically
-              beat-locked but musically sluggish. Past ±6% tempo delta, the verifier should reward
-              tempo-jump primitives (<code>vinyl_brake</code>, <code>echo_out</code> cold drop)
-              instead of continuous beatmatching.
-            </li>
-            <li>
-              <strong>Supervised data bottleneck on live club sets:</strong> My first attempt to
-              collect human DJ demonstrations by linearly inverting recorded tech-house sets against
-              studio masters broke on modern sets, where half the tracklist consists of unreleased
-              IDs, private edits, and live mashups with no studio reference. Moving forward,
-              set-only style calibration avoids needing exact track-level inversion.
-            </li>
-          </ol>
-
           <h2 id="learnings">Post-Training Learnings</h2>
 
           <ul>
             <li>
-              <strong>Action-space design is half of RL.</strong> You can&apos;t prompt-engineer
-              or RL-train your way out of an under-expressive action space. Upgrading from a flat
-              crossfader to a composable 6-stem <code>CDJProgram</code> DSL unlocked more quality
-              than any hyperparameter sweep.
+              <strong>Action-space design.</strong> You can&apos;t prompt-engineer or RL-train your
+              way out of an under-expressive action space. Upgrading from a flat crossfader to a
+              composable 6-stem <code>CDJProgram</code> DSL unlocked more quality than any
+              hyperparameter sweep.
             </li>
             <li>
-              <strong>Verifiers must be hardened iteratively against your own policy.</strong>{" "}
-              Logging full <code>raw_traces.jsonl</code> rollouts and listening to high-reward
-              outliers immediately exposed short-cut fades, midpoint-only kick locks, and excessive
-              time-stretching before they poisoned later checkpoints.
+              <strong>Verifiers must be iterated with your own policy.</strong> Logging full raw
+              traces for rollouts and listening to high-reward outliers immediately exposed
+              short-cut fades, midpoint-only kick locks, and excessive time-stretching before they
+              poisoned later checkpoints.
             </li>
             <li>
-              <strong>Multimodal grounding beats hand-engineered text summaries.</strong> Even
-              compact 16 kHz <code>DmelChunk</code> cue snippets let <code>Inkling-Small</code> make
-              vocal-avoidance and phrasing decisions that richer text-only metadata cards missed.
+              <strong>Tinker is awesome.</strong> Going from SFT and DPO to on-policy multimodal
+              GRPO with custom audio chunks and my own local verifier took a clean Python loop
+              instead of a distributed RL cluster, letting me spend my time iterating on the harness
+              and reward.
             </li>
             <li>
               <strong>Scalar RL rewards trade diversity for reliability.</strong> Without a diverse
@@ -428,19 +420,28 @@ export default function Article() {
           <h2 id="conclusion">Conclusion</h2>
 
           <p>
-            Building an AI DJ ended up teaching me far more about post-training than about audio
-            DSP. Once the deterministic CDJ environment, calibrated verifier, and audio-native{" "}
-            <code>DmelChunk</code> prompt pipeline were in place, a small LoRA policy learned real
-            club craft in a handful of GRPO steps and transferred zero-shot to commercial tracks it
-            had never heard.
+            Building this AI DJ made me even more bullish on a future where everyone owns their own
+            intelligence. Why pay for a giant generalist model that knows a little about everything
+            when you can post-train a small, specialized model that is strictly better at the one
+            task you care about at a tenth of the cost?
           </p>
 
           <p>
-            The remaining gap from a reliable single-transition policy to a genuinely expressive DJ
-            is the same frontier facing RL across other creative and agentic domains: keeping
-            behavioral diversity alive under scalar rewards, catching subtle reward misspecification
-            before it hardens into policy habits, and scaling verification to longer horizons. Those
-            are the exact problems I am targeting next in v5.
+            I think this applies even more to robotics than to software. General-purpose models have
+            had far less success out of the box in messy real-world environments than general LLMs
+            like GPT have had in text. When deploying robots, the real bottleneck is shrinking the
+            time between when a robot hits an environment for the first time and when it can operate
+            reliably without human oversight. Closing that gap comes down heavily to post-training
+            and the post-training environment: designing the right action space, wrapping the
+            hardware in a deterministic harness, and building a fast verifiable loop to learn
+            against.
+          </p>
+
+          <p>
+            Whether the environment is a pair of CDJ-3000s or a real-world deployment floor, the
+            pattern is the same. Give a small model clean primitives, a tight feedback loop, and the
+            right post-training environment, and it can cross from brittle prototype to autonomous
+            execution surprisingly fast.
           </p>
         </article>
       </div>
