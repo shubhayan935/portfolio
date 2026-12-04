@@ -421,9 +421,9 @@ export default function Article() {
 
           <p>
             Building this AI DJ made me even more bullish on a future where everyone owns their own
-            intelligence. Why pay for a giant generalist model that knows a little about everything
-            when you can post-train a small, specialized model that is strictly better at the one
-            task you care about at a tenth of the cost?
+            intelligence. Why pay for a giant generalist model that knows a little (or even a lot)
+            about everything when you can use a small, specialized model that is strictly better at
+            the one task you care about at a tenth, even hundredth, of the cost?
           </p>
 
           <p>
@@ -441,7 +441,23 @@ export default function Article() {
             Whether the environment is a pair of CDJ-3000s or a real-world deployment floor, the
             pattern is the same. Give a small model clean primitives, a tight feedback loop, and the
             right post-training environment, and it can cross from brittle prototype to autonomous
-            execution surprisingly fast.
+            execution surprisingly fast. Shoutout to{" "}
+            <a
+              href="https://www.linkedin.com/in/davidhanusc/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              David
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://www.linkedin.com/in/justinnguyen04/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Justin
+            </a>{" "}
+            for being awesome DJs making me fascinated by the art.
           </p>
         </article>
       </div>
