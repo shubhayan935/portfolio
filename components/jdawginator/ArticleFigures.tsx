@@ -92,10 +92,10 @@ export function ArchitectureDiagram() {
   return (
     <Figure
       label="Figure 1"
-      title="Post-training & execution loop"
+      title="v6 architecture: separating CDJ hardware from human DJ taste"
       caption={
         <>
-          Each GRPO step samples a group of candidate <code>CDJProgram</code> plans conditioned on raw 16 kHz <code>DmelChunk</code> cue snippets, renders every rollout through the deterministic CDJ environment in parallel, scores the actual audio, and updates the LoRA policy via importance-sampled policy gradients.
+          The policy sees only objective Rekordbox metadata and full-song <code>DmelChunk</code> audio (zero MIR section labels, zero post-hoc cue overrides). Stage A trains full-song SFT on 200 mined real human DJ transitions; Stage B runs physics-only GRPO against deterministic rendered-audio QA to learn CDJ execution tools.
         </>
       }
     >
@@ -104,7 +104,7 @@ export function ArchitectureDiagram() {
           viewBox="0 0 776 404"
           className="h-auto w-full min-w-[600px]"
           role="img"
-          aria-label="Post-training architecture separating audio-native planning from the deterministic CDJ harness and verifiable QA loop"
+          aria-label="v6 architecture separating full-song audio-native planning from deterministic CDJ hardware and two-stage training"
         >
           <defs>
             <marker id="jd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -115,55 +115,48 @@ export function ArchitectureDiagram() {
             </marker>
           </defs>
 
-          <Region y={4} h={120} title="Policy · audio-native LoRA" note="probabilistic · ears and taste" />
-          <Node x={32} y={42} w={190} h={68} title="State representation" lines={["Beat grid · bar-1 phrase phase", "6-label TrackSection timeline"]} />
-          <Node x={246} y={42} w={206} h={68} title="Multimodal prompt" lines={["16 kHz WAV cue clips (DmelChunk)", "Deck A exit + Deck B entry cards"]} />
-          <Node x={476} y={42} w={244} h={68} title="Inkling-Small · Tinker LoRA" lines={["G = 4 rollouts at T = 0.85 (train)", "One-shot JSON at T = 0 (eval)"]} accent />
-          <line x1="222" y1="76" x2="244" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
-          <line x1="452" y1="76" x2="474" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
+          <Region y={4} h={120} title="Policy · full-song audio-native LoRA" note="probabilistic · ears and taste" />
+          <Node x={32} y={42} w={194} h={68} title="Rekordbox metadata" lines={["BPM · Camelot key · duration", "Zero MIR labels · zero overrides"]} />
+          <Node x={246} y={42} w={210} h={68} title="Full-song audio prompt" lines={["Deck A + candidates (~20 tok/s)", "18–32k tok (<12% of 262k ctx)"]} />
+          <Node x={476} y={42} w={244} h={68} title="Inkling-Small · Tinker LoRA" lines={["Stage A: real-DJ SFT (7-key JSON)", "Stage B: physics-only GRPO"]} accent />
+          <line x1="226" y1="76" x2="244" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
+          <line x1="456" y1="76" x2="474" y2="76" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
 
           <line x1="598" y1="110" x2="598" y2="148" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
-          <text x="606" y="136" fill={MUTED} fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace">action · CDJProgram</text>
+          <text x="606" y="136" fill={MUTED} fontSize="10.5" fontFamily="ui-monospace, Menlo, monospace">RenderSpec (beat_sync: bool)</text>
 
-          <Region y={150} h={124} title="Deterministic RL environment" note="CDJ harness · zero generated audio" />
-          <Node x={32} y={188} w={156} h={70} title="1 · Sync & lock" lines={["WSOLA tempo stretch", "Sub-160 Hz kick phase lock"]} />
-          <Node x={208} y={188} w={166} h={70} title="2 · Stem separation" lines={["Demucs htdemucs, 4 stems", "3-band drum split"]} />
-          <Node x={394} y={188} w={160} h={70} title="3 · DSL compiler" lines={["6-stem cosine keyframes", "Loops 16 → 8 → 4 · StemFX"]} />
-          <Node x={574} y={188} w={146} h={70} title="4 · Audio rollout" lines={["22 kHz train · 44.1 kHz eval", "LUFS norm + limiter"]} />
+          <Region y={150} h={124} title="Deterministic CDJ hardware" note="zero generated audio · <15 ms kick lock" />
+          <Node x={32} y={188} w={156} h={70} title="1 · Beat Sync" lines={["WSOLA + <160 Hz kick lock", "BPM harmonic guard"]} />
+          <Node x={208} y={188} w={166} h={70} title="2 · Stem separation" lines={["htdemucs, 4 stems", "3-band drum split"]} />
+          <Node x={394} y={188} w={160} h={70} title="3 · CDJ tools" lines={["6-stem keyframes · trim", "Loops · teases · exit FX"]} />
+          <Node x={574} y={188} w={146} h={70} title="4 · Audio rollout" lines={["44.1 kHz stereo render", "LUFS norm + limiter"]} />
           {[188, 374, 554].map((x) => (
             <line key={x} x1={x} y1="223" x2={x + 18} y2="223" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
           ))}
 
           <line x1="376" y1="274" x2="376" y2="302" stroke="rgba(255,255,255,0.5)" markerEnd="url(#jd-arrow)" />
-          <text x="384" y="292" fill={MUTED} fontSize="10.5">rendered audio rollout</text>
+          <text x="384" y="292" fill={MUTED} fontSize="10.5">rendered transition audio</text>
 
-          <Region y={304} h={96} title="Verifiable reward" note="0.50 DSP QA + 0.30 compat + 0.20 craft" />
-          <Node x={32} y={338} w={334} h={50} title="Technical DSP verifier" lines={["Beat drift · phrase lock · LUFS jump · bass and vocal clash"]} />
-          <Node x={386} y={338} w={334} h={50} title="Psychoacoustic mix critic" lines={["Plomp-Levelt roughness · cross-chroma clash · Bark masking"]} />
+          <Region y={304} h={96} title="Supervision & verifiable physics" note="human taste (Stage A) + DSP QA (Stage B)" />
+          <Node x={32} y={338} w={334} h={50} title="Stage A · 200 mined human DJ transitions" lines={["48-dim log-mel + MAD-PSR + NNLS boundary regression"]} />
+          <Node x={386} y={338} w={334} h={50} title="Stage B · Physics-only DSP verifier" lines={["Beat lock · vocal/bass/drum clash · energy continuity"]} />
 
           <path d="M 720 363 L 758 363 Q 764 363 764 357 L 764 82 Q 764 76 758 76 L 722 76" fill="none" stroke={ACCENT} strokeWidth="1.25" strokeDasharray="4 3" markerEnd="url(#jd-arrow-accent)" />
-          <text x="756" y="292" textAnchor="end" fill={ACCENT} fontSize="10.5">group advantages → importance sampling</text>
+          <text x="756" y="292" textAnchor="end" fill={ACCENT} fontSize="10.5">SFT loss (A) / GRPO advantages (B)</text>
         </svg>
       </div>
     </Figure>
   )
 }
 
-const SAMPLE_PLAN_JSON = `{
-  "next_track_id": "peggy_gou_nanana",
-  "transition_style": "stem_strip_blend",
-  "overlap_beats": 32,
-  "cue_out_beat_prev": 481,
-  "cue_in_beat_next": 33,
-  "bass_swap_beat_frac": 0.50,
-  "hat_morph_end_frac": 0.45,
-  "harmony_strip_a_end_frac": 0.50,
-  "harmony_entry_b_start_frac": 0.25,
-  "vocal_entry_b_start_frac": 0.55,
-  "loop_a_beats": 8,
-  "loop_a_tighten": true,
-  "hold_a_stem": "loop_all",
-  "exit_fx": "hpf_echo_out"
+const SAMPLE_V6_JSON = `{
+  "next_track_id": "iB2AgLdgqE8",
+  "cue_out_sec_a": 146.3,
+  "cue_in_sec_b": 4.1,
+  "overlap_beats": 24,
+  "transition_style": "bass_swap",
+  "bass_swap_beat_frac": 0.5,
+  "beat_sync": true
 }`
 
 const X0 = 132
@@ -212,11 +205,11 @@ export function StemAutomationDiagram() {
   return (
     <Figure
       label="Figure 2"
-      title="Action space: a compiled 32-beat CDJProgram"
-      aside={<Tabs value={tab} onChange={setTab} options={[{ id: "curves", label: "Stem curves" }, { id: "json", label: "Policy output" }]} />}
+      title="Action space: v6 transition JSON & compiled CDJ stem execution"
+      aside={<Tabs value={tab} onChange={setTab} options={[{ id: "curves", label: "Stem curves" }, { id: "json", label: "v6 SFT target" }]} />}
       caption={
         <>
-          Instead of predicting waveforms or a single volume fader, the policy outputs a compact JSON program that the environment compiles into cosine-eased per-stem keyframes: hats glide first, claps morph across bars 3–5, and the sub-180 Hz kick and bass swap on the beat-16 downbeat while Deck A loops and exits through a beat-synced high-pass echo.
+          Stage A trains on compact 7-key JSON targets in seconds (example mined from <em>Hardwell On Air 388</em>, <code>corr_a=0.983</code>, <code>boundary_r2=0.743</code>). Stage B unlocks full <code>RenderSpec</code> CDJ primitives: cosine-eased 6-stem keyframes, beat-exact loops, teases, trim, and beat-synced exit FX executed deterministically by the harness.
         </>
       }
     >
@@ -285,7 +278,7 @@ export function StemAutomationDiagram() {
         </>
       ) : (
         <pre className="overflow-x-auto bg-white/[0.04] p-4 text-[12.5px] leading-relaxed text-white/80 md:p-5">
-          <code>{SAMPLE_PLAN_JSON}</code>
+          <code>{SAMPLE_V6_JSON}</code>
         </pre>
       )}
     </Figure>
@@ -294,6 +287,124 @@ export function StemAutomationDiagram() {
 
 const TH = "whitespace-nowrap pb-2.5 pr-4 text-[12px] font-normal text-white/45 last:pr-0"
 const TD = "py-2.5 pr-4 align-top last:pr-0"
+
+const BEAT_SYNC_ROWS = [
+  { id: "T1", pair: "Rush → What A Life", before: "90.0 ms", after: "0.0 ms", note: "House · locked" },
+  { id: "T2", pair: "What A Life → Break Free", before: "90.0 ms", after: "5.8 ms", note: "House · locked" },
+  { id: "T3", pair: "Break Free → DON'T BELIEVE IT", before: "0.0 ms", after: "0.0 ms", note: "House · locked" },
+  { id: "T4", pair: "DON'T BELIEVE IT → Pressure", before: "0.0 ms", after: "0.0 ms", note: "House · locked" },
+  { id: "T5", pair: "Pressure → Nanana", before: "104.5 ms", after: "5.8 ms", note: "House · locked" },
+  { id: "T6", pair: "Nanana → Let Me Love You*", before: "182.9 ms", after: "0.0 ms", note: "Cached card mis-tagged 131.88 BPM" },
+  { id: "T7", pair: "Let Me Love You* → Miracle Maker", before: "116.1 ms", after: "69.7 ms", note: "True tempo 100.17 BPM (4/3 harmonic)", fail: true },
+]
+
+export function BeatSyncResultsTable() {
+  return (
+    <Figure
+      label="Table 1"
+      title="CDJ Beat Sync fix on the zero-shot full-song set"
+      aside={<span className="text-[12px] text-white/40">19.14 min @ 128.00 BPM · beat_sync = true</span>}
+      caption={
+        <>
+          Re-rendering the exact same zero-shot full-song plans through the fixed CDJ Beat Sync phase-lock dropped all 5/5 true house transitions from 90–183 ms down to 0.0–5.8 ms kick drift. *On T6/T7, <em>Let Me Love You</em> had been mis-tagged in cached metadata as 131.88 BPM (4/3 harmonic of its true 100.17 BPM), which led to adding the kick-flux BPM harmonic guard in the analyzer.
+        </>
+      }
+    >
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
+        <table className="w-full min-w-[540px] border-collapse text-left text-[14px] tabular-nums">
+          <thead>
+            <tr className="border-b border-white/20">
+              <th className={TH}>Step</th>
+              <th className={TH}>Transition</th>
+              <th className={`${TH} text-right`}>Before</th>
+              <th className={`${TH} text-right !text-white/90`}>With Beat Sync</th>
+              <th className={TH}>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BEAT_SYNC_ROWS.map((row) => (
+              <tr key={row.id} className="border-b border-white/[0.08]">
+                <td className={`${TD} whitespace-nowrap text-white/50`}>{row.id}</td>
+                <td className={`${TD} text-white/90`}>{row.pair}</td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/55`}>{row.before}</td>
+                <td className={`${TD} whitespace-nowrap bg-white/[0.03] text-right font-medium ${row.fail ? "text-[#ff8a8a]" : "text-white"}`}>{row.after}</td>
+                <td className={`${TD} text-[12.5px] ${row.fail ? "text-[#ff8a8a]/80" : "text-white/50"}`}>{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Figure>
+  )
+}
+
+const ZERO_SHOT_BASELINE_ROWS = [
+  {
+    split: "Friend Live Set (n = 7)",
+    json: "100%",
+    nextAcc: "0.0%",
+    styleAcc: "0.0%",
+    cueOut: "33.8 s (15.7%)",
+    cueIn: "17.0 s",
+    overlap: "29.1 b",
+    collapse: "Collapsed to cue_out_a = 168 s, 32b, bass_swap on 7/7 transitions.",
+  },
+  {
+    split: "Held-Out Pro Val (n = 13, 5 unseen sets)",
+    json: "100%",
+    nextAcc: "23.1%",
+    styleAcc: "15.4%",
+    cueOut: "36.5 s (17.0%)",
+    cueIn: "19.6 s",
+    overlap: "30.5 b",
+    collapse: "Collapsed to 32b on 13/13 and bass_swap on 12/13; worse than 25% random track pick.",
+  },
+]
+
+export function ZeroShotBaselineTable() {
+  return (
+    <Figure
+      label="Table 2"
+      title="Quantitative zero-shot baseline vs. real human DJ ground truth"
+      aside={<span className="text-[12px] text-white/40">Base Inkling-Small · T = 0 · full-song audio</span>}
+      caption={
+        <>
+          Even with full-song audio and 100% JSON validity, an un-post-trained model collapses onto a single safe template (32-beat <code>bass_swap</code>) and misses human track selection, cue timing, and overlap phrasing by wide margins, establishing the exact baseline that Stage A real-DJ SFT is designed to close.
+        </>
+      }
+    >
+      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
+        <table className="w-full min-w-[580px] border-collapse text-left text-[14px] tabular-nums">
+          <thead>
+            <tr className="border-b border-white/20">
+              <th className={TH}>Eval split</th>
+              <th className={`${TH} text-right`}>Next-track</th>
+              <th className={`${TH} text-right`}>Style</th>
+              <th className={`${TH} text-right`}>cue_out_a MAE</th>
+              <th className={`${TH} text-right`}>cue_in_b MAE</th>
+              <th className={`${TH} text-right`}>Overlap MAE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ZERO_SHOT_BASELINE_ROWS.map((row) => (
+              <tr key={row.split} className="border-b border-white/[0.08]">
+                <td className={TD}>
+                  <div className="text-white/90">{row.split}</div>
+                  <div className="mt-0.5 text-[12px] text-white/45">{row.collapse}</div>
+                </td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/85`}>{row.nextAcc}</td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/85`}>{row.styleAcc}</td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/85`}>{row.cueOut}</td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/85`}>{row.cueIn}</td>
+                <td className={`${TD} whitespace-nowrap text-right text-white/85`}>{row.overlap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Figure>
+  )
+}
 
 type BenchmarkRow = { metric: string; target: string; jdawginator: string; appleAutoMix: string; spotify: string }
 
@@ -345,142 +456,6 @@ export function ExternalBenchmarkTable() {
                 <td className={`${TD} bg-white/[0.03] text-right`}><Cell v={row.jdawginator} ours /></td>
                 <td className={`${TD} text-right`}><Cell v={row.appleAutoMix} /></td>
                 <td className={`${TD} text-right`}><Cell v={row.spotify} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Figure>
-  )
-}
-
-const POST_TRAINING_RUNS = [
-  {
-    run: "Step A · Text-only GRPO",
-    model: "Inkling-2-Mini · sections only",
-    budget: "10 steps · 160 rollouts",
-    reward: "0.794 → 0.858",
-    rewardNote: "peak 0.968",
-    qa: "0.787 → 0.929",
-    finding: "Strong BPM/key fit, but missed vocal density on unseen cues (stuck on vocal groove b160).",
-  },
-  {
-    run: "Step B · Audio-native GRPO",
-    model: "Inkling-Small · + DmelChunk",
-    budget: "8 steps · 96 rollouts",
-    reward: "0.845 → 0.920",
-    rewardNote: "peak 0.978",
-    qa: "0.993 peak",
-    finding: "Heard vocals in cue clips and shifted to instrumental buildup b448 (0.978 reward, 0.0 ms drift).",
-  },
-  {
-    run: "base-dj-v4 · Full CDJ DSL",
-    model: "Inkling-Small · DmelChunk + DSL",
-    budget: "16 steps · LoRA r = 32",
-    reward: "0.665 → 0.779",
-    rewardNote: "100% JSON",
-    qa: "0.547 → 0.775",
-    finding: "Autonomously learned bar-1 cues, 8-beat tightening loops, and hpf_echo_out, then mode-collapsed.",
-  },
-]
-
-export function PostTrainingAblationTable() {
-  return (
-    <Figure
-      label="Table 1"
-      title="GRPO ablations: text-only vs. audio-native vs. full CDJ DSL"
-      aside={<span className="text-[12px] text-white/40">Tinker importance_sampling · G = 4 · 100% valid JSON</span>}
-      caption={
-        <>
-          All runs train on-policy on Tinker with group size 4 and live audio rendering in the reward loop. Injecting raw 16 kHz <code>DmelChunk</code> cue snippets unlocked vocal-aware cue selection that text-only structural cards missed.
-        </>
-      }
-    >
-      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
-        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] tabular-nums">
-          <thead>
-            <tr className="border-b border-white/20">
-              <th className={TH}>Run</th>
-              <th className={TH}>Budget</th>
-              <th className={`${TH} text-right`}>Mean reward</th>
-              <th className={`${TH} text-right`}>DSP QA</th>
-            </tr>
-          </thead>
-          <tbody>
-            {POST_TRAINING_RUNS.map((row) => (
-              <tr key={row.run} className="border-b border-white/[0.08]">
-                <td className={TD}>
-                  <div className="text-white/90">{row.run}</div>
-                  <div className="mt-0.5 text-[12px] text-white/45">{row.model}</div>
-                  <div className="mt-1 text-[12.5px] text-white/55">{row.finding}</div>
-                </td>
-                <td className={`${TD} whitespace-nowrap text-white/60`}>{row.budget}</td>
-                <td className={`${TD} whitespace-nowrap text-right`}>
-                  <div className="text-white/90">{row.reward}</div>
-                  <div className="mt-0.5 text-[12px] text-white/40">{row.rewardNote}</div>
-                </td>
-                <td className={`${TD} whitespace-nowrap text-right text-white/90`}>{row.qa}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Figure>
-  )
-}
-
-const DRIFT_GATE = 45
-const HELD_OUT_PAIRS = [
-  { pair: "Thinking About You → Nanana", bpm: "128 → 128", drift: 0, lufs: "0.43", score: "0.800", unit: "QA", notes: "Bar-1 cues (b481 → b33), 8-beat loop tighten + HPF echo-out" },
-  { pair: "Thinking About You → World Hold On (FISHER Rework)", bpm: "128 → 126", drift: 11.6, lufs: "0.35", score: "0.780", unit: "QA", notes: "Phrase-aligned rework entry, clean sub-180 Hz bass swap" },
-  { pair: "Nanana → Thinking About You", bpm: "128 → 128", drift: 11.6, lufs: "0.54", score: "0.942", unit: "reward", notes: "Zero vocal clash, smooth progressive 3-band drum morph" },
-  { pair: "My Place → I Need You", bpm: "128 → 142", drift: 0, lufs: "0.64", score: "−10%", unit: "stretch", notes: "Failure: beat-locked by over-stretching B instead of a tempo-jump cut", fail: true },
-]
-
-export function HeldOutResultsTable() {
-  return (
-    <Figure
-      label="Table 2"
-      title="Zero-shot generalization on held-out commercial pairs"
-      aside={<span className="text-[12px] text-white/40">base-dj-v4 · T = 0 · 44.1 kHz</span>}
-      caption={
-        <>
-          One-shot policy outputs trained exclusively on CC Jamendo audio and evaluated zero-shot on commercial masters with zero manual cue edits. Bars show beat drift against the 45 ms gate. On the 128 → 142 BPM stress test, pure RL hit 0.0 ms drift by stretching Track B −10% instead of emitting a tempo-jump cut, a concrete reward-misspecification failure motivating v5.
-        </>
-      }
-    >
-      <div tabIndex={0} className="overflow-x-auto outline-none focus-visible:ring-1 focus-visible:ring-white/40">
-        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] tabular-nums">
-          <thead>
-            <tr className="border-b border-white/20">
-              <th className={TH}>Transition</th>
-              <th className={`${TH} text-right`}>BPM</th>
-              <th className={TH}>Beat drift</th>
-              <th className={`${TH} text-right`}>LUFS jump</th>
-              <th className={`${TH} text-right`}>Outcome</th>
-            </tr>
-          </thead>
-          <tbody>
-            {HELD_OUT_PAIRS.map((row) => (
-              <tr key={row.pair} className="border-b border-white/[0.08]">
-                <td className={TD}>
-                  <div className="text-white/90">{row.pair}</div>
-                  <div className={`mt-0.5 text-[12.5px] ${row.fail ? "text-[#ff8a8a]/80" : "text-white/45"}`}>{row.notes}</div>
-                </td>
-                <td className={`${TD} whitespace-nowrap text-right text-white/60`}>{row.bpm}</td>
-                <td className={`${TD} whitespace-nowrap`}>
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-14 text-right text-white/90">{row.drift.toFixed(1)} ms</span>
-                    <span className="relative block h-1.5 w-14 bg-white/10" aria-hidden="true">
-                      <span className="absolute inset-y-0 left-0 bg-white/80" style={{ width: `${Math.max(2, (row.drift / DRIFT_GATE) * 100)}%` }} />
-                    </span>
-                  </div>
-                </td>
-                <td className={`${TD} whitespace-nowrap text-right text-white/90`}>{row.lufs} dB</td>
-                <td className={`${TD} whitespace-nowrap text-right`}>
-                  <span className={row.fail ? "text-[#ff8a8a]" : "text-white"}>{row.score}</span>{" "}
-                  <span className="text-white/40">{row.unit}</span>
-                </td>
               </tr>
             ))}
           </tbody>
