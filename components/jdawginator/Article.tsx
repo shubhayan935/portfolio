@@ -1,8 +1,8 @@
 import {
-  ArchitectureDiagram,
   BeatSyncResultsTable,
   ExternalBenchmarkTable,
-  StemAutomationDiagram,
+  MiningPipelineDiagram,
+  V6ArchitectureDiagram,
   ZeroShotBaselineTable,
 } from "./ArticleFigures"
 import "katex/dist/katex.min.css"
@@ -15,13 +15,12 @@ export const ARTICLE = {
 }
 
 const SECTIONS = [
-  { id: "evolution", label: "v1–v5.2 Evolution" },
-  { id: "v6-architecture", label: "v6 Architecture" },
+  { id: "architecture", label: "v6 Architecture" },
   { id: "physics-sync", label: "50 ms Limit & Sync" },
   { id: "mining", label: "Mining 200 Mixes" },
-  { id: "post-training", label: "v6 Post-Training" },
+  { id: "post-training", label: "Two-Stage Training" },
   { id: "benchmarks", label: "Benchmarks" },
-  { id: "learnings", label: "Learnings" },
+  { id: "v1-v5-learnings", label: "v1–v5.2 Learnings" },
   { id: "conclusion", label: "Conclusion" },
 ]
 
@@ -79,22 +78,23 @@ export default function Article() {
           </p>
 
           <p>
-            Getting there took six iterations. This post walks through the full progression from
-            first principles: what worked and what broke across <code>v1–v5.2</code>, why those
-            failure modes forced a clean reset in <code>v6</code> around full-song audio and zero
-            MIR heuristics, how a 50 ms/token physics limit shaped the hardware vs. taste boundary,
-            how I mined 200 real human DJ transitions from line-in recordings without synthetic
-            labels, how the two-stage <code>v6</code> post-training loop and token economics work,
-            and how the final model compares against Apple Music AutoMix and Spotify.
+            This post walks through the current <code>v6</code> system from first principles: how I
+            separated deterministic CDJ hardware from learned human DJ taste using full-song audio
+            and zero MIR heuristics, why a 50 ms/token physics limit puts Beat Sync in hardware, how
+            I mined 200 real human DJ transitions from line-in pro sets without synthetic labels,
+            how the two-stage post-training loop and token economics work, how the model benchmarks
+            against Apple Music AutoMix and Spotify, and the hard lessons from <code>v1–v5.2</code>{" "}
+            that forced this architecture.
           </p>
 
-          <h2 id="evolution">v1–v5.2: What Worked, What Broke, and Why I Reset to v6</h2>
+          <h2 id="architecture">v6 Architecture: Separating CDJ Hardware from Human DJ Taste</h2>
 
           <p>
-            The most important decision in any RL project (or even any applied AI system) happens
-            before the first gradient step: choosing the boundary between the learned policy (model)
-            and the deterministic environment (harness). Asking a neural network to predict raw
-            audio samples for a song-pair transition is inviting stochasticity for operations (
+            The most important decision in any RL project (or any applied AI system) happens before
+            the first gradient step: drawing the boundary between the learned policy and the
+            deterministic harness. Asking a neural network to synthesize raw audio samples for a
+            transition invites stochasticity into operations that deterministic DSP already solves
+            with zero hallucination:{" "}
             <a
               href="https://www.practicesession.app/blog/wsola-deep-dive/"
               target="_blank"
@@ -102,16 +102,7 @@ export default function Article() {
             >
               WSOLA
             </a>{" "}
-            time-stretching, sub-160 Hz kick phase-locking, stem crossovers, loudness matching) that
-            deterministic DSP already solves with zero hallucination.
-          </p>
-
-          <h3>v1–v4: Text/MIR Planners, Deterministic DSP &amp; Defect Gym</h3>
-
-          <p>
-            In <code>v1–v4</code>, I built the deterministic foundation: <code>SetBrief</code>{" "}
-            conditioning and a BPM curriculum over 5,040 sets in <code>djmix-dataset.json</code>{" "}
-            plus an ~86-track Creative Commons Jamendo pool, an MIR analyzer,{" "}
+            time-stretching, sub-160 Hz kick phase-locking,{" "}
             <a
               href="https://github.com/pamudu123/HTDemucs"
               target="_blank"
@@ -120,28 +111,14 @@ export default function Article() {
               <code>htdemucs</code>
             </a>{" "}
             4-stem separation with a 3-band drum split (below-180 Hz kicks, 180 Hz–4 kHz
-            claps/snares, above-4 kHz hats), a beat-indexed CDJ DSL, an objective DSP QA verifier,
-            and a synthetic Defect Gym to unit-test verifier thresholds before running Tinker LoRA
-            SFT, DPO, and GRPO.
+            claps/snares, above-4 kHz hats), and loudness matching.
           </p>
 
           <p>
-            The deterministic DSP and objective QA verifier (LUFS jump, vocal/bass/dual-drum clash,
-            beat drift) worked reliably. What broke was the observation space. Text/MIR-only models
-            were deaf to lyrics, hooks, and groove. Worse, heuristic MIR section labels (
-            <code>intro</code>, <code>buildup</code>, <code>drop</code>, <code>breakdown</code>,{" "}
-            <code>outro</code>) were actively misleading: threshold heuristics mislabeled{" "}
-            <em>Under Control</em>&apos;s vocal pre-chorus (<code>b129–161</code>) as a{" "}
-            <code>drop</code> instead of the real <code>b193</code> drop, and the mid-band spectral
-            vocal proxy (<code>V</code>) flagged bright synths as <code>V=1.00</code>. Giving a
-            policy noisy labels taught it to trust the wrong landmarks.
-          </p>
-
-          <h3>v5–v5.2: Audio-Native 8-Second Clips &amp; Synthetic Blends</h3>
-
-          <p>
-            In <code>v5–v5.2</code>, I switched to audio-native{" "}
-            <code>thinkingmachines/Inkling-Small</code>, injecting 16 kHz WAV cue snippets via{" "}
+            The core thesis of <code>v6</code> is simple: stop trying to hand-code &ldquo;good
+            DJing&rdquo; with MIR section heuristics or post-hoc cue locks. Give the model only
+            objective Rekordbox metadata (BPM, Camelot key, duration, beat count, with zero MIR
+            section labels and zero post-hoc cue overrides) plus full-song audio via{" "}
             <a
               href="https://tinker-docs.thinkingmachines.ai/tinker/api-reference/types/dmelchunk/"
               target="_blank"
@@ -149,48 +126,13 @@ export default function Article() {
             >
               <code>DmelChunk</code>
             </a>{" "}
-            spans and training on-policy with DSP-verified GRPO. That proved{" "}
-            <code>Inkling-Small</code> could hear raw audio natively and emit valid structured CDJ
-            JSON on every rollout.
+            spans, and train it directly on real human DJ transitions.
           </p>
 
           <p>
-            Listening closely to full rendered sets exposed three structural ceilings that no
-            hyperparameter sweep could fix:
-          </p>
-
-          <ul>
-            <li>
-              <strong>8-second audio clips hid full song arcs:</strong> Short cue snippets could
-              tell whether a vocal was present at a candidate beat, but the model still could not
-              hear where the real drop, breakdown, or vocal phrase sat inside the whole track.
-            </li>
-            <li>
-              <strong>Synthetic 32-beat targets taught template blends:</strong> Training against
-              synthetic transitions rewarded safe, repetitive 32-beat blends instead of the varied
-              phrasing real DJs use across quick cuts, bass swaps, filter sweeps, and long blends.
-            </li>
-            <li>
-              <strong>Post-hoc cue overrides fought the model&apos;s own ears:</strong> Guardrails
-              like <code>enforce_song_arc_cue_*</code> silently snapped model cues onto heuristic
-              section boundaries after inference, overriding genuine taste decisions with the exact
-              MIR heuristics that were already mislabeling drops.
-            </li>
-          </ul>
-
-          <h2 id="v6-architecture">v6 Architecture: Separate CDJ Hardware from Human DJ Taste</h2>
-
-          <p>
-            <code>v6</code> is a clean reset built around a single thesis: stop trying to hand-code
-            &ldquo;good DJing&rdquo; with MIR heuristics or cue locks. Give the model only objective
-            Rekordbox metadata (BPM, Camelot key, duration, beat count, with zero MIR section labels
-            and zero post-hoc cue overrides) plus full-song audio, and train it directly on real
-            human DJ transitions.
-          </p>
-
-          <p>
-            The unlock was realizing that full-song audio already fits natively inside{" "}
-            <code>Inkling-Small</code>&apos;s 262k context window at roughly 20 tokens per second:
+            Full-song audio already fits natively inside{" "}
+            <code>thinkingmachines/Inkling-Small</code>&apos;s 262k context window at roughly 20
+            tokens per second:
           </p>
 
           <ul>
@@ -207,40 +149,44 @@ export default function Article() {
             </li>
           </ul>
 
-          <ArchitectureDiagram />
+          <V6ArchitectureDiagram />
 
           <p>
-            Instead of compressing tracks into lossy text summaries or 8-second windows, the policy
-            listens to the entire outgoing track and every full candidate track, then outputs a
-            compact JSON transition plan in seconds. In Stage A, that action space is just 7 keys (
-            <code>next_track_id</code>, <code>cue_out_sec_a</code>, <code>cue_in_sec_b</code>,{" "}
+            Instead of compressing tracks into lossy text summaries or short cue windows, the policy
+            listens to the entire outgoing track alongside every full candidate track and outputs a
+            compact JSON transition plan in seconds. In Stage A, that taste action space is just 7
+            keys: <code>next_track_id</code>, <code>cue_out_sec_a</code>, <code>cue_in_sec_b</code>,{" "}
             <code>overlap_beats</code> in <code>&#123;4, 8, 16, 24, 32, 48, 64, 96&#125;</code>,{" "}
-            <code>transition_style</code>, <code>bass_swap_beat_frac</code>, and{" "}
-            <code>beat_sync</code>). In Stage B, the harness expands that into the full{" "}
-            <code>RenderSpec</code> CDJ toolset: parametric 6-stem crossfades,{" "}
-            <code>loop_a_beats</code>, <code>loop_a_tighten</code>, <code>tease_b_beats</code>,{" "}
-            <code>hold_a_stem</code>, <code>exit_fx</code>, <code>trim_b_db</code>, and{" "}
-            <code>blend_curve</code>.
+            <code>transition_style</code> (<code>quick_cut</code>, <code>bass_swap</code>,{" "}
+            <code>filter_sweep</code>, or <code>long_blend</code>),{" "}
+            <code>bass_swap_beat_frac</code> (0.1–0.9), and <code>beat_sync</code>. In Stage B, the
+            renderer maps cue seconds onto the beat grid and unlocks the full{" "}
+            <code>RenderSpec</code> CDJ toolset: <code>stem_strip_blend</code> and{" "}
+            <code>standard_blend</code>, parametric 6-stem crossfades (
+            <code>hat_morph_end_frac</code>, <code>clap_morph_start_frac</code>,{" "}
+            <code>clap_morph_end_frac</code>, <code>harmony_strip_a_end_frac</code>,{" "}
+            <code>harmony_entry_b_start_frac</code>, <code>vocal_entry_b_start_frac</code>),{" "}
+            <code>loop_a_beats</code> (0–32), <code>loop_a_tighten</code>,{" "}
+            <code>tease_b_beats</code> (0–16), <code>hold_a_stem</code>, <code>exit_fx</code> (
+            <code>hpf_sweep</code>, <code>echo_out</code>, <code>hpf_echo_out</code>),{" "}
+            <code>trim_b_db</code> (−3.0 to +4.0 dB), and <code>blend_curve</code>.
           </p>
-
-          <StemAutomationDiagram />
 
           <h2 id="physics-sync">The 50 ms/Token Physics Limit &amp; CDJ Beat Sync</h2>
 
           <p>
-            Before touching a single training weight in <code>v6</code>, I ran a zero-shot full-song
-            qualitative test (19.15 min @ 128 BPM) where base <code>Inkling-Small</code> listened to
-            4 full songs per step with zero MIR labels and zero cue overrides. The results were
-            immediately revealing. Zero-shot, the model heard exact lyrics and song structure
-            (&ldquo;I feel the rush&rdquo; at 119.5 s, &ldquo;this is the part when I say I
-            don&apos;t want&rdquo; at 163.2 s, &ldquo;nanana&rdquo; at 131.5 s), played drops
-            naturally, and kept 6/7 transitions under 1.2 dB LUFS jump.
+            Before touching a single training weight, I ran a zero-shot full-song qualitative test
+            (19.15 min @ 128 BPM) where base <code>Inkling-Small</code> listened to 4 full songs per
+            step with zero MIR labels and zero cue overrides. Even un-tuned, the model heard exact
+            lyrics and song structure (&ldquo;I feel the rush&rdquo; at 119.5 s, &ldquo;this is the
+            part when I say I don&apos;t want&rdquo; at 163.2 s, &ldquo;nanana&rdquo; at 131.5 s),
+            played drops naturally, and kept 6/7 transitions under 1.2 dB LUFS jump.
           </p>
 
           <p>
-            It also exposed two clean, orthogonal bottlenecks: 5/7 transitions drifted 90–183 ms
-            off-beat, and the base model played tracks too long (2–4 minutes) while repeating a
-            48-beat <code>long_blend</code> on 6/7 steps.
+            That single listen exposed two clean, orthogonal bottlenecks: 5/7 transitions drifted
+            90–183 ms off-beat, and the base model played tracks too long (2–4 minutes) while
+            repeating a 48-beat <code>long_blend</code> on 6/7 steps.
           </p>
 
           <h3>Why Beat Sync Belongs in Hardware</h3>
@@ -252,11 +198,11 @@ export default function Article() {
           </p>
 
           <p>
-            Real Pioneer CDJ-3000s solve this in hardware with Beat Sync, not by forcing the DJ to
-            be a human oscilloscope. I mirrored that exact boundary in <code>RenderSpec</code> with
-            a model-controlled boolean toggle (<code>beat_sync: bool = True</code>): the hardware
-            executes sub-160 Hz kick phase-locking when enabled, while the model can still turn it
-            off for freeform vocal or acapella drops without being penalized for{" "}
+            Real Pioneer CDJ-3000s solve this in hardware with Beat Sync rather than asking the DJ
+            to act as a human oscilloscope. I mirrored that boundary in <code>RenderSpec</code> with
+            a model-controlled boolean toggle (<code>beat_sync: bool = True</code>): deterministic
+            hardware executes sub-160 Hz kick phase-locking when enabled, while the model can still
+            disable it for freeform vocal or acapella drops without being penalized for{" "}
             <code>off_beat</code> drift. Fixing phase-lock in the renderer and adding a kick-flux
             BPM harmonic guard in the analyzer (which caught <em>Let Me Love You</em> mis-tagged at
             131.88 BPM, the 4/3 harmonic of its true 100.17 BPM) dropped all 5/5 true house
@@ -269,13 +215,13 @@ export default function Article() {
           <h3>Vocal-Aware Energy Continuity</h3>
 
           <p>
-            Listening to transition <code>T3</code> also surfaced a subtle verifier insight: raw
-            broadband RMS (<code>mid_transition_dip_db</code>) drops 6–10 dB during an intentional
-            vocal spotlight or acapella bridge. On a real dancefloor, stripping the beat to let a
-            vocal hang builds tension rather than feeling like a crossfade hole. What actually hurts
-            is mushy instrumental limbo, where neither a driving kick nor an upfront vocal carries
-            the floor. Refining the energy-dip check to be vocal-aware is a concrete Stage B
-            verifier upgrade motivated directly by listening to full-song rollouts.
+            Listening closely to transition <code>T3</code> also surfaced a subtle verifier insight:
+            raw broadband RMS (<code>mid_transition_dip_db</code>) drops 6–10 dB during an
+            intentional vocal spotlight or acapella bridge. On a real dancefloor, stripping the beat
+            to let a vocal hang builds tension rather than feeling like a crossfade hole. What
+            actually hurts is mushy instrumental limbo, where neither a driving kick nor an upfront
+            vocal carries the floor. Upgrading the energy-dip check to be vocal-aware is a concrete
+            Stage B verifier refinement motivated directly by listening to full-song rollouts.
           </p>
 
           <h2 id="mining">Mining 200 Real Human DJ Transitions</h2>
@@ -283,7 +229,7 @@ export default function Article() {
           <p>
             With Beat Sync solving sub-15 ms hardware lock, the remaining gap in the zero-shot set
             was pure DJ taste: which track comes next, when to mix out, how long to overlap, and
-            when to cut versus blend. Rather than inventing more synthetic heuristics, I built a
+            when to cut versus blend. Rather than inventing synthetic transition rules, I built a
             pipeline to mine ground-truth transitions directly from real line-in pro DJ sets in{" "}
             <code>djmix-dataset.json</code> (5,040 sets, filtered to non-SoundCloud{" "}
             <code>archive.org</code> and Mixcloud recordings) aligned against clean individual
@@ -293,8 +239,8 @@ export default function Article() {
           <h3>Solving the Chroma False-Positive Trap</h3>
 
           <p>
-            Naive chroma fingerprinting failed immediately on house and techno: unrelated
-            4-on-the-floor grooves routinely scored 0.95+ cosine similarity. To get rock-solid
+            Naive chroma fingerprinting broke immediately on house and techno: unrelated
+            4-on-the-floor grooves routinely scored 0.95+ cosine similarity. To get reliable
             alignment, I replaced chroma with a 48-dimensional audio fingerprint at 10 Hz (
             <code>n_fft=2048</code>, <code>hop=2205</code> at 22.05 kHz): a 24-band log-mel
             spectrogram across 60–8000 Hz, time-centered per band for EQ and gain invariance,
@@ -316,10 +262,10 @@ export default function Article() {
 
           <p>
             Top-3 peaks are verified with a 15-second moving-average diagonal cosine similarity
-            across coarse (0.94–1.06) and fine (±0.012) playback speed ratios <code>rate</code>, and
-            sequential chained alignment anchors each track&apos;s search window to the previous
-            track&apos;s matched end time so drifted or missing tracklist timestamps never break the
-            chain.
+            across coarse (0.94–1.06 in 0.02 steps) and fine (±0.012 in 0.003 steps) playback speed
+            ratios <code>rate</code>, and sequential chained alignment anchors each track&apos;s
+            search window to the previous track&apos;s matched end time so drifted or missing
+            tracklist timestamps never break the chain.
           </p>
 
           <h3>Per-Band NNLS Spectral Boundary Regression</h3>
@@ -351,6 +297,8 @@ export default function Article() {
             <code>long_blend</code>.
           </p>
 
+          <MiningPipelineDiagram />
+
           <h3>Pre-Training Domain-Shift Audit &amp; Fix</h3>
 
           <p>
@@ -372,9 +320,10 @@ export default function Article() {
               <strong>Genre &amp; duration match:</strong> 82% mainstream house, tech-house, vocal
               EDM, and festival radio sets (<em>Hardwell On Air</em>, <em>Heldeep Radio</em>,{" "}
               <em>Tiësto Club Life</em>, <em>Hexagon Radio</em>, <em>Sander van Doorn</em>,{" "}
-              <em>David Guetta</em>, <em>Armin van Buuren</em>, <em>Moguai</em>) plus 18% Clubnight;
-              247 s median track duration (231 s mainstream vs. 217 s target crate and 214 s friend
-              set), 128.0 median BPM, and 86.0% median <code>cue_out_a</code> (vs. 85% friend set).
+              <em>David Guetta</em>, <em>Dimitri Vegas &amp; Like Mike</em>, <em>Housesession</em>,{" "}
+              <em>Armin van Buuren</em>, <em>Moguai</em>) plus 18% Clubnight; 247 s median track
+              duration (231 s mainstream vs. 217 s target crate and 214 s friend set), 128.0 median
+              BPM, and 86.0% median <code>cue_out_a</code> (vs. 85% friend set).
             </li>
             <li>
               <strong>Balanced styles &amp; overlaps (n = 199 built):</strong> 70{" "}
@@ -390,7 +339,7 @@ export default function Article() {
             </li>
           </ul>
 
-          <h2 id="post-training">Two-Stage v6 Post-Training &amp; Token Economics</h2>
+          <h2 id="post-training">Two-Stage Post-Training &amp; Token Economics</h2>
 
           <p>
             Before running Stage A, I evaluated base <code>Inkling-Small</code> at{" "}
@@ -419,7 +368,7 @@ export default function Article() {
             full songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
             (~255k tokens/step, roughly $10 per 20 steps at ~$1.80/1M tokens). Switching to 2-song
             pair mode (~11k tokens/example, ~$3.60/epoch) or 3-song 2-candidate mode (~16k
-            tokens/example, ~$5.40/epoch) cuts full-song training cost by 2–3× while preserving full
+            tokens/example, ~$5.40/epoch) cuts full-song training cost by 2–3× while keeping full
             song arcs in context.
           </p>
 
@@ -447,10 +396,10 @@ export default function Article() {
             −0.15 dBFS / 8+ clipped samples; −0.20 each for LUFS jump above 3.5 dB, sub-250 Hz bass
             clash above 1.6 dB, sudden 0.5 s RMS jump above 4.5 dB, tempo stretch above 8%, or
             psychoacoustic harmonic/dual-drum clash; −0.15 for onset-flux drum clash above 1.38× or
-            energy dip above 5.5 dB; −0.10 for phrase misalignment). Because the verifier checks
-            only physical audio cleanliness and leaves phrasing freedom to the Stage A prior, RL
-            learns to reach for stem strips, EQ trims, and exit FX when the audio calls for them
-            instead of collapsing into a single synthetic template.
+            energy dip above 5.5 dB; −0.10 for phrase misalignment; up to −0.10 for Camelot distance
+            above 2). Because the verifier checks only physical audio cleanliness and leaves phrasing
+            freedom to the Stage A prior, RL learns to reach for stem strips, EQ trims, and exit FX
+            when the audio calls for them instead of collapsing into a synthetic template.
           </p>
 
           <h2 id="benchmarks">Benchmarks: My AI DJ vs. Apple Music AutoMix vs. Spotify</h2>
@@ -465,36 +414,88 @@ export default function Article() {
 
           <ExternalBenchmarkTable />
 
-          <h2 id="learnings">Post-Training Learnings</h2>
+          <h2 id="v1-v5-learnings">How I Got Here: Learnings from v1–v5.2</h2>
+
+          <p>
+            <code>v6</code> looks clean in hindsight, but it only exists because five earlier
+            versions broke in very specific ways.
+          </p>
+
+          <h3>v1–v4: Text/MIR Planners, Deterministic DSP &amp; Defect Gym</h3>
+
+          <p>
+            The first four versions built the deterministic foundation that <code>v6</code> still
+            runs on: <code>SetBrief</code> conditioning and a BPM curriculum over 5,040 sets in{" "}
+            <code>djmix-dataset.json</code> plus an ~86-track Creative Commons Jamendo pool, an MIR
+            analyzer, <code>htdemucs</code> 4-stem + 3-band drum separation, a beat-indexed CDJ DSL,
+            the objective DSP QA verifier, and a synthetic Defect Gym to unit-test verifier
+            thresholds before running Tinker LoRA SFT, DPO, and GRPO.
+          </p>
+
+          <p>
+            The deterministic DSP and objective QA verifier worked reliably, but text/MIR-only
+            models were deaf to lyrics, hooks, and groove. Worse, heuristic MIR section labels (
+            <code>intro</code>, <code>buildup</code>, <code>drop</code>, <code>breakdown</code>,{" "}
+            <code>outro</code>) were actively misleading: threshold heuristics mislabeled{" "}
+            <em>Under Control</em>&apos;s vocal pre-chorus (<code>b129–161</code>) as a{" "}
+            <code>drop</code> instead of the real <code>b193</code> drop, and the mid-band spectral
+            vocal proxy (<code>V</code>) flagged bright synths as <code>V=1.00</code>.
+          </p>
+
+          <h3>v5–v5.2: Audio-Native 8-Second Clips &amp; Synthetic Blends</h3>
+
+          <p>
+            Switching to audio-native <code>Inkling-Small</code> with 16 kHz WAV{" "}
+            <code>DmelChunk</code> cue snippets and DSP-verified GRPO proved the model could hear
+            raw audio natively and emit valid CDJ JSON on every rollout, but listening closely to
+            full rendered sets exposed three ceilings that forced the <code>v6</code> reset:
+          </p>
 
           <ul>
             <li>
-              <strong>Separate physics from taste.</strong> Trying to make a 20 tok/s audio model
-              eyeball sub-15 ms kick phase is fighting physics. Putting Beat Sync in deterministic
-              hardware as a model-controlled toggle solved kick drift in one shot and freed the
-              policy to focus on musical judgment.
+              <strong>8-second clips hid full song arcs:</strong> Short cue snippets showed whether
+              a vocal sat on a candidate beat, not where the real drop, breakdown, or vocal phrase
+              lived inside the whole track.
             </li>
             <li>
-              <strong>Delete bad heuristics before scaling RL.</strong> Misleading MIR section
-              labels and post-hoc cue overrides capped every run in <code>v1–v5.2</code>. Giving the
-              model raw full-song audio and removing cue locks unlocked better phrasing zero-shot
-              than five versions of hand-crafted heuristics.
+              <strong>Synthetic 32-beat targets taught template blends:</strong> Training on
+              synthetic transitions rewarded repetitive 32-beat blends instead of varied human DJ
+              phrasing.
+            </li>
+            <li>
+              <strong>Post-hoc cue overrides fought the model&apos;s own ears:</strong> Guardrails
+              like <code>enforce_song_arc_cue_*</code> silently snapped model cues onto the exact
+              heuristic MIR boundaries that were already mislabeling drops.
+            </li>
+          </ul>
+
+          <h3>Key Post-Training Takeaways</h3>
+
+          <ul>
+            <li>
+              <strong>Separate physics from taste.</strong> Asking a 20 tok/s audio model to eyeball
+              sub-15 ms kick phase fights physics. Putting Beat Sync in deterministic hardware as a
+              model-controlled toggle solved kick drift in one shot.
+            </li>
+            <li>
+              <strong>Delete bad heuristics before scaling RL.</strong> Removing MIR section labels
+              and post-hoc cue overrides unlocked better phrasing zero-shot than five versions of
+              hand-crafted guardrails.
             </li>
             <li>
               <strong>Audit your training distribution before step zero.</strong> Catching the 89%
-              minimal tech-house skew in the first 37 mined mixes saved an entire training run from
-              mode-collapsing into 96-beat blends on vocal pop-house tracks.
+              minimal tech-house skew in the first 37 mined mixes saved a full training run from
+              collapsing into 96-beat blends on vocal pop-house.
             </li>
             <li>
-              <strong>Verifiers must be iterated with your own policy.</strong> Listening to full
-              rendered sets caught raw-RMS penalties firing on intentional vocal spotlights and
-              harmonic BPM mis-tags that aggregate metrics hid.
+              <strong>Iterate verifiers by listening to your own rollouts.</strong> Listening to
+              full sets caught raw-RMS penalties firing on intentional vocal spotlights and harmonic
+              BPM mis-tags that aggregate metrics hid.
             </li>
             <li>
               <strong>Tinker is awesome.</strong> Going from SFT and DPO to full-song audio-native
-              LoRA training with custom <code>DmelChunk</code> spans and my own local verifier took
-              a clean Python loop instead of a distributed RL cluster, letting me spend my time
-              iterating on the harness, data pipeline, and reward.
+              LoRA training with custom <code>DmelChunk</code> spans and a local verifier took a
+              clean Python loop instead of a distributed RL cluster.
             </li>
           </ul>
 
