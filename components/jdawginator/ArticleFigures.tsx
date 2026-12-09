@@ -191,6 +191,7 @@ export function MiningPipelineDiagram() {
           <div className="flex gap-1 text-[11px] uppercase tracking-[0.12em]">
             <button
               type="button"
+              aria-pressed={tab === "nnls"}
               onClick={() => setTab("nnls")}
               className={`cursor-pointer border px-2.5 py-1 transition-colors ${
                 tab === "nnls"
@@ -202,6 +203,7 @@ export function MiningPipelineDiagram() {
             </button>
             <button
               type="button"
+              aria-pressed={tab === "json"}
               onClick={() => setTab("json")}
               className={`cursor-pointer border px-2.5 py-1 transition-colors ${
                 tab === "json"
