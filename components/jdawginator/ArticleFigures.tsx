@@ -5,10 +5,10 @@ import { useState } from "react"
 export function V6ArchitectureDiagram() {
   return (
     <figure className="my-10">
-      <div className="border border-white/15 bg-black/50 p-4 sm:p-6">
+      <div className="overflow-x-auto border border-white/15 bg-black/50 p-4 sm:p-6" tabIndex={0}>
         <svg
           viewBox="0 0 740 310"
-          className="block h-auto w-full"
+          className="block h-auto w-full min-w-[600px]"
           role="img"
           aria-label="v6 full-song audio-native architecture separating deterministic CDJ-3000 hardware from learned human DJ taste"
         >
@@ -215,9 +215,10 @@ export function MiningPipelineDiagram() {
         </div>
 
         {tab === "nnls" ? (
-          <svg
-            viewBox="0 0 740 315"
-            className="block h-auto w-full"
+          <div className="overflow-x-auto" tabIndex={0}>
+            <svg
+              viewBox="0 0 740 315"
+              className="block h-auto w-full min-w-[600px]"
             role="img"
             aria-label="Real-mix mining pipeline and dual-band NNLS spectral boundary regression recovering cue_out_sec_a, cue_in_sec_b, overlap_beats, and bass_swap_beat_frac"
           >
@@ -365,6 +366,7 @@ export function MiningPipelineDiagram() {
               +45 s
             </text>
           </svg>
+          </div>
         ) : (
           <pre className="overflow-x-auto bg-black/60 p-4 font-mono text-[12.5px] leading-relaxed text-emerald-300/90">
             {VERIFIED_V6_TARGET}
