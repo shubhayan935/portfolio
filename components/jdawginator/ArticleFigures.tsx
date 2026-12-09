@@ -399,7 +399,7 @@ export function BeatSyncResultsTable() {
 
   return (
     <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
@@ -462,7 +462,7 @@ export function ZeroShotBaselineTable() {
 
   return (
     <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
@@ -540,7 +540,7 @@ export function ExternalBenchmarkTable() {
 
   return (
     <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
