@@ -265,7 +265,7 @@ export const writingData = [
     title: "Post-Training an AI DJ",
     description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness",
     date: "18 Dec 2026",
-    url: "/writing/jdawginator"
+    url: "/writing/posttraining-an-ai-dj"
   },
   {
     id: 1,
