@@ -41,6 +41,7 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.shubhayan.dev"),
   title: "Shubhayan Srivastava",
   description: "Shubhayan Srivastava's personal website",
   openGraph: {
