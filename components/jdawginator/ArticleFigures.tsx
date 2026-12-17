@@ -376,13 +376,293 @@ export function MiningPipelineDiagram() {
         )}
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Figure 2.</strong> Mining ground-truth human
+        <strong className="font-medium text-white/75">Figure 3.</strong> Mining ground-truth human
         transitions without synthetic labels. After 48-dim log-mel + delta-mel FFT alignment
         (MAD-PSR &ge; 4.8), dual-band NNLS over 0.5 s blocks recovers full-band presence curves
         (walking outward from crossover to 0.22 for <code className="text-white/75">cue_out_sec_a</code>,{" "}
         <code className="text-white/75">cue_in_sec_b</code>, and <code className="text-white/75">overlap_beats</code>)
         and the low-band (35–200 Hz) <code className="text-white/75">bass_swap_beat_frac</code>.
         Toggle to inspect the verified 7-key SFT target from <code className="text-white/75">mix4369</code>.
+      </figcaption>
+    </figure>
+  )
+}
+
+const RMS_PANELS = [
+  {
+    id: "T1",
+    title: "Rush → What A Life",
+    stats: "pre -18.7 dB · min -18.6 dB (vs floor +0.0 dB) · post -13.5 dB",
+    pre: -18.7,
+    post: -13.5,
+    highlight: false,
+    pts: [
+      [-7.8, -16.0], [-6.5, -19.5], [-5.0, -20.0], [-3.0, -17.5], [-1.0, -18.8], [-0.4, -21.2],
+      [0.0, -19.0], [0.8, -15.0], [3.0, -15.3], [6.0, -15.1], [9.5, -15.2], [13.2, -14.8],
+      [14.5, -18.6], [15.3, -14.8], [16.5, -13.4], [19.5, -13.6], [23.0, -13.9],
+    ],
+  },
+  {
+    id: "T2",
+    title: "What A Life → Break Free",
+    stats: "pre -16.1 dB · min -17.5 dB (vs floor -0.9 dB) · post -16.6 dB",
+    pre: -16.1,
+    post: -16.6,
+    highlight: false,
+    pts: [
+      [-7.8, -16.2], [-6.5, -14.3], [-3.0, -14.5], [-1.8, -21.5], [-1.0, -25.8], [-0.2, -18.2],
+      [0.5, -13.6], [3.5, -13.2], [7.0, -13.7], [8.0, -17.0], [10.5, -17.4], [13.5, -16.4],
+      [15.5, -16.3], [18.5, -15.2], [20.5, -22.8], [21.2, -25.2], [23.0, -22.4],
+    ],
+  },
+  {
+    id: "T3",
+    title: "Break Free → DON'T BELIEVE IT",
+    stats: "pre -16.1 dB · min -26.3 dB (vs floor -4.6 dB) · post -21.8 dB",
+    pre: -16.1,
+    post: -21.8,
+    highlight: true,
+    pts: [
+      [-7.8, -14.0], [-3.3, -14.1], [-2.0, -21.5], [-1.3, -24.4], [-0.4, -20.5], [1.0, -21.0],
+      [1.8, -25.8], [2.6, -25.8], [3.6, -20.2], [4.8, -21.3], [5.7, -25.2], [6.6, -23.0],
+      [7.6, -15.2], [10.5, -13.7], [13.0, -14.8], [14.8, -16.8], [15.8, -22.6], [18.2, -21.3],
+      [19.8, -23.4], [21.5, -21.0], [23.0, -20.8],
+    ],
+  },
+  {
+    id: "T4",
+    title: "DON'T BELIEVE IT → Nanana",
+    stats: "pre -14.0 dB · min -18.0 dB (vs floor -1.7 dB) · post -16.4 dB",
+    pre: -14.0,
+    post: -16.4,
+    highlight: false,
+    pts: [
+      [-7.8, -14.2], [-3.0, -13.9], [-0.5, -14.7], [0.2, -15.6], [2.5, -14.2], [5.0, -15.7],
+      [7.2, -14.3], [8.3, -17.0], [11.5, -17.2], [14.0, -17.8], [16.5, -17.5], [19.5, -16.1],
+      [23.0, -15.2],
+    ],
+  },
+  {
+    id: "T5",
+    title: "Nanana → Pressure",
+    stats: "pre -15.3 dB · min -30.7 dB (vs floor -15.5 dB) · post -14.0 dB",
+    pre: -15.3,
+    post: -14.0,
+    highlight: true,
+    pts: [
+      [-7.8, -15.0], [-4.5, -14.8], [-1.3, -14.4], [-0.3, -23.8], [2.5, -24.5], [5.0, -25.4],
+      [6.8, -24.2], [8.0, -25.8], [10.8, -22.1], [13.4, -23.4], [14.2, -16.2], [15.2, -14.0],
+      [19.0, -14.2], [23.0, -14.3],
+    ],
+  },
+  {
+    id: "T6",
+    title: "Pressure → Under Control",
+    stats: "pre -15.3 dB · min -30.8 dB (vs floor -0.5 dB) · post -30.2 dB",
+    pre: -15.3,
+    post: -26.0,
+    highlight: false,
+    pts: [
+      [-7.8, -15.3], [-4.5, -15.0], [-1.0, -16.3], [0.8, -14.9], [5.0, -15.1], [10.5, -15.5],
+      [13.0, -15.7], [13.8, -20.5], [14.3, -26.0],
+    ],
+  },
+  {
+    id: "T7",
+    title: "Under Control → Clarity",
+    stats: "pre -16.9 dB · min -27.1 dB (vs floor -5.5 dB) · post -21.7 dB",
+    pre: -16.9,
+    post: -21.7,
+    highlight: false,
+    pts: [
+      [-7.8, -17.8], [-5.0, -16.8], [-1.0, -16.6], [1.2, -19.8], [3.0, -22.6], [4.2, -18.2],
+      [6.8, -25.0], [8.0, -19.5], [9.8, -26.0], [11.6, -18.5], [14.4, -24.8], [17.5, -21.1],
+      [21.6, -24.2], [23.0, -17.0],
+    ],
+  },
+] as const
+
+export function EnergyContinuityDiagram() {
+  const left = 48
+  const right = 720
+  const plotW = right - left
+  const panelH = 74
+  const gap = 22
+  const topPad = 36
+  const totalH = topPad + RMS_PANELS.length * (panelH + gap) + 18
+
+  const xOf = (s: number) => left + ((s + 8) / 31) * plotW
+  const yOf = (db: number, y0: number) => {
+    const clamped = Math.max(-26, Math.min(-8, db))
+    return y0 + ((-8 - clamped) / 18) * panelH
+  }
+
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-white/15 bg-black/50 p-4 sm:p-6" tabIndex={0}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5 font-mono text-[11px] text-white/55">
+          <span className="uppercase tracking-[0.14em]">
+            7-Transition Broadband RMS Profiles (dBFS)
+          </span>
+          <div className="flex flex-wrap items-center gap-4 text-[10.5px]">
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-0.5 w-3 bg-sky-400" />
+              RMS dBFS
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-3 bg-amber-400/20 border border-amber-400/40" />
+              Overlap (0–15 s)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-0.5 w-3 border-t border-dashed border-emerald-400" />
+              Pre RMS
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-0.5 w-3 border-t border-dotted border-rose-400" />
+              Post RMS
+            </span>
+          </div>
+        </div>
+
+        <svg
+          viewBox={`0 0 740 ${totalH}`}
+          className="block h-auto w-full min-w-[600px]"
+          role="img"
+          aria-label="Seven-transition broadband RMS dBFS profiles showing pre-transition, overlap window, and post-transition energy levels, including vocal spotlight dips in T3 and T5"
+        >
+          {RMS_PANELS.map((p, idx) => {
+            const y0 = topPad + idx * (panelH + gap)
+            const pathD = p.pts
+              .map(([t, db], i) => `${i === 0 ? "M" : "L"} ${xOf(t).toFixed(1)} ${yOf(db, y0).toFixed(1)}`)
+              .join(" ")
+            const ovX = xOf(0)
+            const ovW = xOf(15) - xOf(0)
+
+            return (
+              <g key={p.id}>
+                <text
+                  x={left}
+                  y={y0 - 6}
+                  fill={p.highlight ? "#fcd34d" : "rgba(255,255,255,0.85)"}
+                  fontSize="9.8"
+                  fontWeight="600"
+                  fontFamily="monospace"
+                >
+                  {p.id}: {p.title}
+                </text>
+                <text
+                  x={right}
+                  y={y0 - 6}
+                  fill="rgba(255,255,255,0.48)"
+                  fontSize="8.8"
+                  textAnchor="end"
+                  fontFamily="monospace"
+                >
+                  {p.stats}
+                </text>
+
+                <rect
+                  x={left}
+                  y={y0}
+                  width={plotW}
+                  height={panelH}
+                  fill="rgba(255,255,255,0.02)"
+                  stroke={p.highlight ? "rgba(251,191,36,0.35)" : "rgba(255,255,255,0.12)"}
+                />
+
+                {/* Overlap window 0..15s */}
+                <rect x={ovX} y={y0} width={ovW} height={panelH} fill="rgba(251,191,36,0.10)" />
+
+                {/* Y gridlines (-10, -15, -20, -25) */}
+                {[-10, -15, -20, -25].map((db) => {
+                  const gy = yOf(db, y0)
+                  return (
+                    <g key={db}>
+                      <line x1={left} y1={gy} x2={right} y2={gy} stroke="rgba(255,255,255,0.05)" />
+                      <text
+                        x={left - 6}
+                        y={gy + 3}
+                        fill="rgba(255,255,255,0.38)"
+                        fontSize="8"
+                        textAnchor="end"
+                        fontFamily="monospace"
+                      >
+                        {db}
+                      </text>
+                    </g>
+                  )
+                })}
+
+                {/* Pre & Post RMS reference lines */}
+                <line
+                  x1={left}
+                  y1={yOf(p.pre, y0)}
+                  x2={right}
+                  y2={yOf(p.pre, y0)}
+                  stroke="#34d399"
+                  strokeOpacity="0.7"
+                  strokeWidth="1"
+                  strokeDasharray="4 3"
+                />
+                {p.post > -26 && (
+                  <line
+                    x1={left}
+                    y1={yOf(p.post, y0)}
+                    x2={right}
+                    y2={yOf(p.post, y0)}
+                    stroke="#fb7185"
+                    strokeOpacity="0.7"
+                    strokeWidth="1"
+                    strokeDasharray="2 3"
+                  />
+                )}
+
+                {/* RMS curve */}
+                <path
+                  d={pathD}
+                  fill="none"
+                  stroke={p.highlight ? "#fbbf24" : "#38bdf8"}
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </g>
+            )
+          })}
+
+          {/* Bottom X-axis ticks */}
+          {[-5, 0, 5, 10, 15, 20].map((s) => (
+            <text
+              key={s}
+              x={xOf(s)}
+              y={totalH - 6}
+              fill="rgba(255,255,255,0.45)"
+              fontSize="8.8"
+              textAnchor="middle"
+              fontFamily="monospace"
+            >
+              {s === 0 ? "0 s" : s}
+            </text>
+          ))}
+          <text
+            x={(left + right) / 2}
+            y={14}
+            fill="rgba(255,255,255,0.45)"
+            fontSize="9"
+            textAnchor="middle"
+            fontFamily="monospace"
+          >
+            Seconds relative to transition start (shaded = 0–15 s overlap window)
+          </text>
+        </svg>
+      </div>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
+        <strong className="font-medium text-white/75">Figure 2.</strong> Broadband RMS energy
+        continuity across all seven transitions of a full-song set. Clean energy handoffs (
+        <code className="text-white/75">T1</code>, <code className="text-white/75">T2</code>,{" "}
+        <code className="text-white/75">T4</code>) hold within 0–1.7 dB of the pre/post floor,
+        whereas intentional vocal spotlights and bridges (<code className="text-white/75">T3</code>,{" "}
+        <code className="text-white/75">T5</code>, highlighted in amber) dip 4.6–15.5 dB on raw
+        broadband RMS without sounding like an empty crossfade hole.
       </figcaption>
     </figure>
   )
@@ -409,7 +689,7 @@ export function BeatSyncResultsTable() {
               <th className="px-4 py-3 font-medium">Transition</th>
               <th className="px-4 py-3 font-medium">Before Sync</th>
               <th className="px-4 py-3 font-medium">After Sync</th>
-              <th className="px-4 py-3 font-medium">Note</th>
+              <th className="px-4 py-3 font-medium">Run Flags</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10 font-mono text-[12.5px]">
