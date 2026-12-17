@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     siteName: "Shubhayan Srivastava",
     type: "article",
     publishedTime: "2026-12-18",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Shubhayan's AI DJ · Post-Training an AI DJ",
     description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness.",
+    images: ["/twitter-image"],
   },
 }
 
