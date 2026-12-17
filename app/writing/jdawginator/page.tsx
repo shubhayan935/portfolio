@@ -3,7 +3,7 @@ import JdawginatorPage from "@/components/jdawginator/JdawginatorPage"
 
 export const metadata: Metadata = {
   title: "Post-Training an AI DJ · Shubhayan Srivastava",
-  description: "Post-training an audio-native model to DJ with RL, a deterministic CDJ harness, and a verifiable DSP critic.",
+  description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness.",
 }
 
 export default function Page() {
