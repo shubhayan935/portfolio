@@ -141,7 +141,7 @@ export function V6ArchitectureDiagram() {
             beat drift · vocal/bass/drum clash · clipping · LUFS · RMS
           </text>
           <text x="342" y="278" fill="rgba(255,255,255,0.46)" fontSize="8.8" fontFamily="monospace">
-            off_beat bypassed when beat_sync=false (acapella/vocal drops)
+            off_beat exempted on beat_sync=false only when kick-flux is absent
           </text>
 
           {/* Supervision arrows */}
@@ -157,8 +157,9 @@ export function V6ArchitectureDiagram() {
         </svg>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Figure 1.</strong> The trained model&apos;s
-        hardware vs. taste split. Full-song audio and objective Rekordbox metadata feed{" "}
+        <strong className="font-medium text-white/75">Figure 1.</strong> The full-song
+        policy&apos;s hardware vs. taste split. Full-song audio and objective Rekordbox metadata
+        feed{" "}
         <code className="text-white/75">Inkling-Small</code> directly with zero MIR section labels
         and zero post-hoc cue overrides. Deterministic DSP owns sub-15 ms Beat Sync and 6-stem
         rendering; Stage A learns human DJ phrasing from 200 mined mixes, and Stage B refines CDJ
@@ -244,8 +245,8 @@ export function ActionSpaceTable() {
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
         <strong className="font-medium text-white/75">Table 1.</strong> Two-tier action space of
-        the trained model. Stage A stays compact (7 keys in seconds) to isolate track selection and
-        human phrasing; Stage B maps cues onto the beat grid and unlocks the full{" "}
+        the two-stage policy. Stage A stays compact (7 keys in seconds) to isolate track selection
+        and human phrasing; Stage B maps cues onto the beat grid and unlocks the full{" "}
         <code className="text-white/75">RenderSpec</code> CDJ toolset.
       </figcaption>
     </figure>
@@ -748,7 +749,8 @@ export function EnergyContinuityDiagram() {
         <code className="text-white/75">T4</code>) hold within 0–1.7 dB of the pre/post floor,
         whereas intentional vocal spotlights and bridges (<code className="text-white/75">T3</code>,{" "}
         <code className="text-white/75">T5</code>, highlighted in amber) dip 4.6–15.5 dB on raw
-        broadband RMS without sounding like an empty crossfade hole.
+        broadband RMS without sounding like an empty crossfade hole (curves show smoothed RMS
+        envelopes; header stats report raw 0.5 s frame minima).
       </figcaption>
     </figure>
   )
@@ -947,18 +949,20 @@ export function StageATrainingCurveDiagram() {
           <span className="uppercase tracking-[0.14em]">
             Stage A Full-Song SFT Dynamics &amp; Context Economics
           </span>
-          <span className="text-emerald-400">CE 0.6792 → 0.2998 (−55.9% in 20 steps)</span>
+          <span className="text-emerald-400">
+            Train CE 0.6557 → 0.2998 (−54.3% in 20 steps · Ep-0 Val CE 0.6792)
+          </span>
         </div>
 
         <svg
           viewBox="0 0 740 232"
           className="block h-auto w-full min-w-[620px]"
           role="img"
-          aria-label="Stage A full-song SFT cross-entropy loss curve dropping from 0.6792 epoch-0 validation baseline to 0.2998 at step 20 alongside token economics comparison for 5-song, 3-song, and 2-song context modes"
+          aria-label="Stage A full-song SFT train cross-entropy loss curve dropping from 0.6557 at step 1 to 0.2998 at step 20 against a 0.6792 epoch-0 validation baseline alongside token economics comparison for 5-song, 3-song, and 2-song context modes"
         >
           {/* Left panel title */}
           <text x={left} y="18" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace">
-            ASSISTANT-ONLY CE LOSS (LO-RA RANK 32, BS 8, ~5.5M TOK)
+            ASSISTANT-ONLY TRAIN CE (LORA RANK 32, BS 8, ~5.1–5.5M TOK)
           </text>
 
           {/* Plot box */}
@@ -1054,12 +1058,12 @@ export function StageATrainingCurveDiagram() {
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
         <strong className="font-medium text-white/75">Figure 4.</strong> Verified Stage A full-song
-        SFT training curve (steps 1–20 on <code className="text-white/75">186</code> mined
-        transitions against the <code className="text-white/75">0.6792</code> epoch-0 held-out val
-        CE baseline) alongside full-song token economics. Training paused at step 20/72 (~5.5M
-        tokens) on Tinker billing before Epoch 1 checkpoint eval; resuming with 2-song pair epochs
-        (cue timing and style) plus 3-song candidate epochs (track selection) cuts per-epoch cost by
-        2–3×.
+        SFT train CE curve (steps 1–20 on <code className="text-white/75">186</code> mined
+        transitions: <code className="text-white/75">0.6557 → 0.2998</code>, plotted against the{" "}
+        <code className="text-white/75">0.6792</code> epoch-0 held-out val CE baseline) alongside
+        full-song token economics. Training paused at step 20/72 (~5.1–5.5M tokens) on Tinker
+        billing before Epoch 1 checkpoint eval; resuming with 2-song pair epochs (cue timing and
+        style) plus 3-song candidate epochs (track selection) cuts per-epoch cost by 2–3×.
       </figcaption>
     </figure>
   )
@@ -1074,7 +1078,7 @@ export function StageBVerifierTable() {
     { check: "bass_clash", threshold: "low_band_excess_db > 1.6 dB", penalty: "-0.20", note: "Catches doubled sub-250 Hz low end without a clean bass swap." },
     { check: "sudden_jump", threshold: "max_step_rms_db > 4.5 dB", penalty: "-0.20", note: "Flags jarring 0.5 s energy spikes." },
     { check: "excessive_stretch", threshold: "tempo_stretch_pct > 8.0%", penalty: "-0.20", note: "Limits WSOLA time-stretching artifacts." },
-    { check: "harmonic / dual_drum", threshold: "psychoacoustic critic flags", penalty: "-0.20 ea", note: "Catches dissonant harmony overlap or unstripped dual drums." },
+    { check: "harmonic / dual_drum", threshold: "deterministic chroma-dissonance & dual-drum onset checks", penalty: "-0.20 ea", note: "Catches dissonant harmony overlap or unstripped dual drums." },
     { check: "drum_clash", threshold: "drum_clash_ratio > 1.38x", penalty: "-0.15", note: "Onset-flux clash across mid/high percussion bands." },
     { check: "energy_dip", threshold: "mid_transition_dip_db > 5.5 dB", penalty: "-0.15", note: "Bypassed on quick_cut / dip_to_breakdown; vocal-aware upgrade planned." },
     { check: "phrase / Camelot", threshold: "off-phrase or Camelot dist > 2", penalty: "-0.10 ea", note: "Soft phrase-alignment and harmonic compatibility penalty (0.02/step above 2)." },

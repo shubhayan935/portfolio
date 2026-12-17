@@ -66,7 +66,7 @@ export default function Article() {
             >
               Pioneer CDJ-3000s
             </a>
-            , and trained an audio-native LoRA policy on{" "}
+            , and built a two-stage audio-native LoRA post-training pipeline on{" "}
             <a
               href="https://thinkingmachines.ai/tinker/"
               target="_blank"
@@ -79,11 +79,13 @@ export default function Article() {
           </p>
 
           <p>
-            This post walks through how I built this from first principles: separating the
+            This post walks through how I built the system from first principles: separating
             deterministic CDJ hardware from learned human DJ taste using full-song audio and zero
-            MIR heuristics, why a 50 ms/token physics limit puts the beat syncing in hardware, how
-            the two-stage post-training loop and token economics work, and the hard lessons from
-            every iteration that finally landed on this architecture.
+            MIR heuristics, why a 50 ms/token physics limit puts beat syncing in hardware, how the
+            data-mining pipeline and two-stage post-training loop work, and the hard lessons from
+            every iteration that led here. I report the verified DSP, data-mining, and zero-shot
+            results, the first 20 steps of Stage A SFT, and the audited Stage B GRPO setup queued to
+            run next.
           </p>
 
           <h2 id="architecture">Separating CDJ Hardware from Human DJ Taste</h2>
@@ -217,9 +219,10 @@ export default function Article() {
             a model-controlled boolean toggle (<code>beat_sync: bool = True</code>): deterministic
             hardware executes sub-160 Hz kick phase-locking when enabled, while the model can still
             disable it for freeform vocal or acapella drops without being penalized for{" "}
-            <code>off_beat</code> drift scores. Fixing phase-lock in the renderer and adding a
-            kick-flux BPM harmonic guard in the analyzer dropped all 5/5 true house transitions from
-            90–183 ms down to 0.0–5.8 ms kick drift on the exact same zero-shot plans:
+            <code>off_beat</code> drift scores. Fixing phase-lock in the renderer dropped all 5/5
+            true house transitions from 90–183 ms down to 0.0–5.8 ms kick drift on the exact same
+            zero-shot plans (and surfaced a 4/3 harmonic BPM mis-tag on T6 and T7 that motivated
+            adding a kick-flux BPM harmonic guard in the analyzer):
           </p>
 
           <BeatSyncResultsTable />
@@ -227,8 +230,9 @@ export default function Article() {
           <h3>Vocal-Aware Energy Continuity</h3>
 
           <p>
-            Listening closely to transition <code>T3</code> also surfaced a subtle verifier insight:
-            raw broadband RMS (<code>mid_transition_dip_db</code>) drops 6–10 dB during an
+            Listening closely to transition <code>T3</code> (and inspecting the earlier{" "}
+            <code>v5.2</code> 8 s-clip GRPO set in Figure 2) also surfaced a subtle verifier
+            insight: raw broadband RMS (<code>mid_transition_dip_db</code>) drops 6–10 dB during an
             intentional vocal spotlight or acapella bridge. On a real dancefloor, stripping the beat
             to let a vocal hang builds tension rather than feeling like a crossfade hole. What
             actually hurts is mushy instrumental limbo, where neither a driving kick nor an upfront
@@ -285,7 +289,7 @@ export default function Article() {
 
           <p>
             Once tracks A and B are time-aligned to the mix via{" "}
-            <M>{"t_{\\text{trk}} = (t_{\\text{mix}} - t_0)\\cdot r"}</M>, I recover the exact human
+            <M>{"t_{\\text{trk}} = (t_{\\text{mix}} - t_0)\\cdot r"}</M>, I estimate the human
             transition boundaries over a ±45 s window around the handoff by averaging magnitude STFT
             frames into 0.5 s blocks and solving two non-negative least-squares (NNLS) regressions
             per block <M>{"k"}</M>:
@@ -300,14 +304,18 @@ export default function Article() {
           <p>
             The full-band regression (60–8000 Hz) yields smooth presence curves (normalized to each
             deck&apos;s 90th-percentile solo level) and a per-transition fit score{" "}
-            <code>boundary_r2</code>. Walking outward from the crossover where Deck B overtakes Deck
-            A until each deck drops below 0.22 recovers <code>cue_out_sec_a</code>,{" "}
-            <code>cue_in_sec_b</code>, and <code>overlap_beats</code> (snapped to the nearest
-            canonical phrase bucket in 4–96 beats). Running the exact same NNLS regression on the
-            low band (35–200 Hz) locates the exact beat fraction <code>bass_swap_beat_frac</code>{" "}
-            where Deck B&apos;s bass overtakes Deck A&apos;s, classifying each transition into{" "}
-            <code>quick_cut</code>, <code>bass_swap</code>, <code>filter_sweep</code>, or{" "}
-            <code>long_blend</code>.
+            <code>boundary_r2</code>. Magnitude-STFT NNLS is a linear approximation (it ignores
+            stereo phase cancellation and per-band EQ attenuation during filter sweeps), which is
+            why I track <code>boundary_r2</code> per transition as a fit filter. Walking outward
+            from the crossover where Deck B overtakes Deck A until each deck drops below 0.22
+            recovers <code>cue_out_sec_a</code>, <code>cue_in_sec_b</code>, and{" "}
+            <code>overlap_beats</code> (snapped to the nearest canonical phrase bucket in 4–96
+            beats). Running the same NNLS regression on the low band (35–200 Hz) locates{" "}
+            <code>bass_swap_beat_frac</code> where Deck B&apos;s bass overtakes Deck A&apos;s.
+            Combining <code>overlap_beats</code> with <code>bass_swap_beat_frac</code> classifies
+            each transition cleanly: up to 8 beats maps to <code>quick_cut</code>, 48 beats or more
+            to <code>long_blend</code>, a mid-overlap low-band crossover (0.35–0.65) to{" "}
+            <code>bass_swap</code>, and everything else to <code>filter_sweep</code>.
           </p>
 
           <MiningPipelineDiagram />
@@ -324,8 +332,9 @@ export default function Article() {
           </p>
 
           <p>
-            Expanding the miner yielded 200 gold transitions across 36 pro DJ sets and 465 studio
-            tracks with tight domain alignment and zero leakage:
+            Expanding the miner yielded 200 gold transitions (199 built into SFT examples after
+            filtering 1 invalid pair) across 36 pro DJ sets and 465 studio tracks with tight domain
+            alignment and zero leakage:
           </p>
 
           <ul>
@@ -371,17 +380,19 @@ export default function Article() {
           <p>
             Stage A trains a fresh Tinker LoRA (rank 32, learning rate <M>{"10^{-4}"}</M> cosine,
             batch size 8) on <code>thinkingmachines/Inkling-Small</code> with assistant-only
-            cross-entropy loss on the ~77 JSON output tokens (<code>effort=0.0</code>) so every
-            gradient step teaches track selection, cue timing, overlap length, and transition style
-            directly from full-song audio. Early training dynamics moved fast: loss dropped from
-            0.6792 (epoch 0) to 0.2998 in the first 20 steps.
+            cross-entropy loss on the ~77 JSON output tokens (<code>effort=0.0</code>, no reasoning
+            tokens) so every gradient step teaches track selection, cue timing, overlap length, and
+            transition style directly from full-song audio. Early training dynamics moved fast:
+            train CE dropped from 0.6557 at step 1 to 0.2998 at step 20 (against a 0.6792 epoch-0
+            held-out val baseline).
           </p>
 
           <p>
             Running full-song multimodal SFT also forced sharp token-economics tradeoffs. At 5 full
             songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
-            (~255k tokens/step, roughly $10 per 20 steps at ~$1.80/1M tokens), which is where the
-            initial run paused on Tinker billing at step 20/72 before Epoch 1 saved a checkpoint.
+            (~255k tokens/step, ~5.1–5.5M tokens over 20 steps, roughly $10 at ~$1.80/1M tokens),
+            which is where the initial run paused on Tinker billing at step 20/72 before Epoch 1
+            saved a checkpoint.
             Switching to 2-song pair mode (~11k tokens/example, ~$3.60/epoch) cuts cost 3× for
             training cue timing, overlap length, and transition style (at the tradeoff of dropping
             candidate distractors for <code>next_track_id</code> selection), while 3-song
@@ -425,6 +436,9 @@ export default function Article() {
           </p>
 
           <p>
+            I formulate each transition as a 1-step contextual decision conditioned on Deck A and
+            the candidate pool rather than a full-set multi-step MDP, avoiding noisy long-horizon
+            credit assignment once per-transition energy, key, and tempo continuity are enforced.
             The Tinker GRPO loop uses <code>importance_sampling</code> loss (LoRA rank 32,{" "}
             <M>{"\\text{lr} = 2\\times 10^{-5}"}</M>, <M>{"T = 0.85"}</M>, group size{" "}
             <M>{"G = 4"}</M>, 4 prompts/step across 20 steps = 320 rollouts, no explicit KL{" "}
@@ -470,8 +484,8 @@ export default function Article() {
           <h2 id="v1-v5-learnings">Learnings from the first 6 architecture/model iterations</h2>
 
           <p>
-            The final state looks clean in hindsight, but it only exists because five earlier
-            versions broke in very specific ways.
+            The current full-song architecture (<code>v6</code>) looks clean in hindsight, but it
+            only exists because five earlier versions broke in very specific ways.
           </p>
 
           <h3>v1–v4: Text/MIR Planners, Deterministic DSP &amp; Defect Gym</h3>
@@ -573,36 +587,45 @@ export default function Article() {
 
           <p>
             I think this applies even more to robotics than to software. While LLMs like 6.3 Astra
-            can succeed at 99% of software tasks and post-training is more of a last mile + cost
-            reducing step, even the more general models in physical environments will have a much
-            harder time zero-shot, and/or be much more expensive without intelligence deployment
+            already handle most well-scoped software tasks and post-training is more of a last mile
+            + cost reducing step, even the more general models in physical environments will have a
+            much harder time zero-shot, and/or be much more expensive without intelligence deployment
             infrastructure. Hence the real bottleneck is shrinking the time between when a robot
             hits an environment for the first time and when it can operate reliably without human
-            oversight. But more on that later.
+            oversight. That is the problem I want to work on next.
           </p>
 
           <p>
             Whether the environment is a pair of CDJ-3000s or a real-world deployment floor, the
             pattern is the same. Give a small model clean primitives, a tight feedback loop, and the
             right post-training environment, and it can cross from brittle prototype to autonomous
-            execution surprisingly fast. Shoutout to{" "}
-            <a
-              href="https://www.linkedin.com/in/davidhanusc/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              David
-            </a>{" "}
-            and{" "}
-            <a
-              href="https://www.linkedin.com/in/justinnguyen04/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Justin
-            </a>{" "}
-            for being awesome DJs at every function and making me fascinated by the art.
+            execution surprisingly fast.
           </p>
+
+          <div className="mt-10 border-t border-white/10 pt-5 text-[14px] text-white/55">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">
+              Acknowledgements
+            </span>
+            <p className="mt-2 !text-[14px] !text-white/55">
+              Shoutout to{" "}
+              <a
+                href="https://www.linkedin.com/in/davidhanusc/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                David
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://www.linkedin.com/in/justinnguyen04/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Justin
+              </a>{" "}
+              for being awesome DJs at every function and making me fascinated by the art.
+            </p>
+          </div>
         </article>
       </div>
     </main>
