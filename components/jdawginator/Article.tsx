@@ -12,7 +12,7 @@ import ArticleContents from "./ArticleContents"
 import M from "./Math"
 
 export const ARTICLE = {
-  date: "21 Dec 2026",
+  date: "18 Dec 2026",
   readTime: "14 min read",
 }
 
