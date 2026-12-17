@@ -11,7 +11,7 @@ import Article from "./Article"
 const ClubCanvas = dynamic(() => import("./ClubCanvas"), { ssr: false })
 
 export const SET = {
-  src: "/jdawginator/set.mp3",
+  src: "/api/jdawginator/set",
   title: "AI DJ Set",
   subtitle: "One-shot RL mix",
 }
