@@ -1,7 +1,7 @@
 import {
+  ActionSpaceTable,
   BeatSyncResultsTable,
   EnergyContinuityDiagram,
-  ExternalBenchmarkTable,
   MiningPipelineDiagram,
   V6ArchitectureDiagram,
   ZeroShotBaselineTable,
@@ -11,7 +11,7 @@ import ArticleContents from "./ArticleContents"
 import M from "./Math"
 
 export const ARTICLE = {
-  date: "27 Nov 2026",
+  date: "21 Dec 2026",
   readTime: "14 min read",
 }
 
@@ -20,7 +20,6 @@ const SECTIONS = [
   { id: "physics-sync", label: "50 ms Limit & Sync" },
   { id: "mining", label: "Mining 200 Mixes" },
   { id: "post-training", label: "Two-Stage Training" },
-  { id: "benchmarks", label: "Benchmarks" },
   { id: "v1-v5-learnings", label: "v1–v6 Learnings" },
   { id: "conclusion", label: "Conclusion" },
 ]
@@ -81,9 +80,8 @@ export default function Article() {
             This post walks through how I built this from first principles: separating the
             deterministic CDJ hardware from learned human DJ taste using full-song audio and zero
             MIR heuristics, why a 50 ms/token physics limit puts the beat syncing in hardware, how
-            the two-stage post-training loop and token economics work, how the model benchmarks
-            against Apple Music AutoMix and Spotify, and the hard lessons from every iteration that
-            finally landed on this architecture.
+            the two-stage post-training loop and token economics work, and the hard lessons from
+            every iteration that finally landed on this architecture.
           </p>
 
           <h2 id="architecture">Separating CDJ Hardware from Human DJ Taste</h2>
@@ -173,23 +171,13 @@ export default function Article() {
           <p>
             Instead of compressing tracks into lossy text summaries or short cue windows, the policy
             listens to the entire outgoing track alongside every full candidate track and outputs a
-            compact JSON transition plan in seconds. In Stage A, that taste action space is just 7
-            keys: <code>next_track_id</code>, <code>cue_out_sec_a</code>, <code>cue_in_sec_b</code>,{" "}
-            <code>overlap_beats</code> in <code>&#123;4, 8, 16, 24, 32, 48, 64, 96&#125;</code>,{" "}
-            <code>transition_style</code> (<code>quick_cut</code>, <code>bass_swap</code>,{" "}
-            <code>filter_sweep</code>, or <code>long_blend</code>),{" "}
-            <code>bass_swap_beat_frac</code> (0.1–0.9), and <code>beat_sync</code>. In Stage B, the
-            renderer maps cue seconds onto the beat grid and unlocks the full{" "}
-            <code>RenderSpec</code> CDJ toolset: <code>stem_strip_blend</code> and{" "}
-            <code>standard_blend</code>, parametric 6-stem crossfades (
-            <code>hat_morph_end_frac</code>, <code>clap_morph_start_frac</code>,{" "}
-            <code>clap_morph_end_frac</code>, <code>harmony_strip_a_end_frac</code>,{" "}
-            <code>harmony_entry_b_start_frac</code>, <code>vocal_entry_b_start_frac</code>),{" "}
-            <code>loop_a_beats</code> (0–32), <code>loop_a_tighten</code>,{" "}
-            <code>tease_b_beats</code> (0–16), <code>hold_a_stem</code>, <code>exit_fx</code> (
-            <code>hpf_sweep</code>, <code>echo_out</code>, <code>hpf_echo_out</code>),{" "}
-            <code>trim_b_db</code> (−3.0 to +4.0 dB), and <code>blend_curve</code>.
+            compact JSON transition plan in seconds. To keep learning clean, the action space is
+            split into two tiers: Stage A outputs a minimal 7-key transition plan covering track
+            selection and human phrasing, and Stage B maps those cues onto the beat grid to unlock
+            the full <code>RenderSpec</code> CDJ execution toolset:
           </p>
+
+          <ActionSpaceTable />
 
           <h2 id="physics-sync">The 50 ms/Token Physics Limit &amp; CDJ Beat Sync</h2>
 
@@ -434,18 +422,6 @@ export default function Article() {
             freedom to the Stage A prior, RL learns to reach for stem strips, EQ trims, and exit FX
             when the audio calls for them instead of collapsing into a synthetic template.
           </p>
-
-          <h2 id="benchmarks">Benchmarks: My AI DJ vs. Apple Music AutoMix vs. Spotify</h2>
-
-          <p>
-            Training loss and verifier reward prove a policy fits its pipeline; they don&apos;t
-            prove it beats production auto-mixers. To benchmark my model objectively, I score it
-            alongside Apple Music AutoMix and Spotify DJs through the exact same single-mix DSP and
-            psychoacoustic evaluator on final stereo output, with no internal-stem privilege for my
-            own renderer.
-          </p>
-
-          <ExternalBenchmarkTable />
 
           <h2 id="v1-v5-learnings">Learnings from the first 6 architecture/model iterations</h2>
 

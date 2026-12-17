@@ -10,7 +10,7 @@ export function V6ArchitectureDiagram() {
           viewBox="0 0 740 310"
           className="block h-auto w-full min-w-[600px]"
           role="img"
-          aria-label="v6 full-song audio-native architecture separating deterministic CDJ-3000 hardware from learned human DJ taste"
+          aria-label="Full-song audio-native architecture separating deterministic CDJ-3000 hardware from learned human DJ taste"
         >
           <defs>
             <marker id="v6-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -157,12 +157,96 @@ export function V6ArchitectureDiagram() {
         </svg>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Figure 1.</strong> The{" "}
-        <code className="text-white/75">v6</code> hardware vs. taste split. Full-song audio and
-        objective Rekordbox metadata feed <code className="text-white/75">Inkling-Small</code>{" "}
-        directly with zero MIR section labels and zero post-hoc cue overrides. Deterministic DSP
-        owns sub-15 ms Beat Sync and 6-stem rendering; Stage A learns human DJ phrasing from 200
-        mined mixes, and Stage B refines CDJ execution tools against physics-only audio QA.
+        <strong className="font-medium text-white/75">Figure 1.</strong> The trained model&apos;s
+        hardware vs. taste split. Full-song audio and objective Rekordbox metadata feed{" "}
+        <code className="text-white/75">Inkling-Small</code> directly with zero MIR section labels
+        and zero post-hoc cue overrides. Deterministic DSP owns sub-15 ms Beat Sync and 6-stem
+        rendering; Stage A learns human DJ phrasing from 200 mined mixes, and Stage B refines CDJ
+        execution tools against physics-only audio QA.
+      </figcaption>
+    </figure>
+  )
+}
+
+export function ActionSpaceTable() {
+  const rows = [
+    {
+      stage: "Stage A · Taste",
+      group: "Track & Cues",
+      params: "next_track_id, cue_out_sec_a, cue_in_sec_b",
+      role: "Selects the next track and exact mix-out / mix-in timestamps in seconds.",
+      accent: "text-purple-300",
+    },
+    {
+      stage: "Stage A · Taste",
+      group: "Phrasing & Style",
+      params: "overlap_beats (4–96), transition_style, bass_swap_beat_frac (0.1–0.9)",
+      role: "Sets overlap length, style (quick_cut, bass_swap, filter_sweep, long_blend), and bass handoff.",
+      accent: "text-purple-300",
+    },
+    {
+      stage: "Stage A · Taste",
+      group: "Hardware Lock",
+      params: "beat_sync (bool)",
+      role: "Engages sub-15 ms kick phase-locking or disables it for freeform vocal drops.",
+      accent: "text-purple-300",
+    },
+    {
+      stage: "Stage B · CDJ Tools",
+      group: "6-Stem Crossfades",
+      params: "hat_morph_end_frac, clap_morph_*, harmony_*, vocal_entry_b_start_frac",
+      role: "Parametric stem entry/exit curves for stem_strip_blend and standard_blend.",
+      accent: "text-emerald-300",
+    },
+    {
+      stage: "Stage B · CDJ Tools",
+      group: "Loops & Teases",
+      params: "loop_a_beats (0–32), loop_a_tighten, tease_b_beats (0–16), hold_a_stem",
+      role: "Beat-exact loops, tightening buildups, incoming teases, and held vocal/harmony stems.",
+      accent: "text-emerald-300",
+    },
+    {
+      stage: "Stage B · CDJ Tools",
+      group: "Mix & Exit FX",
+      params: "exit_fx (hpf_sweep, echo_out, hpf_echo_out), trim_b_db (-3..+4 dB), blend_curve",
+      role: "Beat-windowed filter/echo exits, deck trim matching, and transition energy contour.",
+      accent: "text-emerald-300",
+    },
+  ]
+
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
+        <table className="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
+              <th className="px-4 py-3 font-medium">Stage</th>
+              <th className="px-4 py-3 font-medium">Group</th>
+              <th className="px-4 py-3 font-medium">Parameters</th>
+              <th className="px-4 py-3 font-medium">Role</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10 text-[12.5px]">
+            {rows.map((r) => (
+              <tr key={r.group}>
+                <td className={`whitespace-nowrap px-4 py-3 font-mono text-[11.5px] ${r.accent}`}>
+                  {r.stage}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 font-medium text-white/90">{r.group}</td>
+                <td className="px-4 py-3 font-mono text-[11.5px] leading-relaxed text-white/75">
+                  {r.params}
+                </td>
+                <td className="px-4 py-3 leading-relaxed text-white/60">{r.role}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
+        <strong className="font-medium text-white/75">Table 1.</strong> Two-tier action space of
+        the trained model. Stage A stays compact (7 keys in seconds) to isolate track selection and
+        human phrasing; Stage B maps cues onto the beat grid and unlocks the full{" "}
+        <code className="text-white/75">RenderSpec</code> CDJ toolset.
       </figcaption>
     </figure>
   )
@@ -708,7 +792,7 @@ export function BeatSyncResultsTable() {
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 1.</strong> Zero-shot full-song set
+        <strong className="font-medium text-white/75">Table 2.</strong> Zero-shot full-song set
         re-rendered with CDJ Beat Sync (19.14 min @ 128.00 BPM). All 5/5 true house transitions
         dropped from 90–183 ms down to 0.0–5.8 ms kick drift. *<em>Let Me Love You</em> is actually
         100.17 BPM but had been mis-tagged in cached crate metadata at 131.88 BPM (4/3 harmonic),
@@ -776,86 +860,11 @@ export function ZeroShotBaselineTable() {
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 2.</strong> Zero-shot quantitative
+        <strong className="font-medium text-white/75">Table 3.</strong> Zero-shot quantitative
         baseline of base <code className="text-white/75">Inkling-Small</code> (temp = 0.0, fixed
         prompt enum) evaluated against real human DJ ground truth before Stage A SFT. Next-track
         accuracy on held-out pro val (23.1%) was below 25% random chance, and the base policy
         collapsed onto a single 32-beat <code className="text-white/75">bass_swap</code> template.
-      </figcaption>
-    </figure>
-  )
-}
-
-export function ExternalBenchmarkTable() {
-  const rows = [
-    {
-      system: "My AI DJ (v6)",
-      overall: "TBD",
-      beat: "TBD",
-      vocal: "TBD",
-      bass: "TBD",
-      lufs: "TBD",
-      dip: "TBD",
-      highlight: true,
-    },
-    {
-      system: "Apple Music AutoMix",
-      overall: "TBD",
-      beat: "TBD",
-      vocal: "TBD",
-      bass: "TBD",
-      lufs: "TBD",
-      dip: "TBD",
-      highlight: false,
-    },
-    {
-      system: "Spotify",
-      overall: "TBD",
-      beat: "TBD",
-      vocal: "TBD",
-      bass: "TBD",
-      lufs: "TBD",
-      dip: "TBD",
-      highlight: false,
-    },
-  ]
-
-  return (
-    <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
-        <table className="w-full border-collapse text-left text-[13px]">
-          <thead>
-            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">System</th>
-              <th className="px-4 py-3 font-medium">Overall QA</th>
-              <th className="px-4 py-3 font-medium">Beat Lock</th>
-              <th className="px-4 py-3 font-medium">Vocal Clash</th>
-              <th className="px-4 py-3 font-medium">Bass Clash</th>
-              <th className="px-4 py-3 font-medium">LUFS Jump</th>
-              <th className="px-4 py-3 font-medium">Energy Dip</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10 font-mono text-[12.5px]">
-            {rows.map((r) => (
-              <tr key={r.system} className={r.highlight ? "bg-emerald-500/[0.06]" : ""}>
-                <td className="px-4 py-3 font-sans text-[13px] font-medium text-white">
-                  {r.system}
-                </td>
-                <td className="px-4 py-3 text-white/55">{r.overall}</td>
-                <td className="px-4 py-3 text-white/55">{r.beat}</td>
-                <td className="px-4 py-3 text-white/55">{r.vocal}</td>
-                <td className="px-4 py-3 text-white/55">{r.bass}</td>
-                <td className="px-4 py-3 text-white/55">{r.lufs}</td>
-                <td className="px-4 py-3 text-white/55">{r.dip}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 3.</strong> Head-to-head comparison: My
-        AI DJ vs. Apple Music AutoMix vs. Spotify. All systems are evaluated through the exact same
-        single-mix DSP and psychoacoustic scorer on final stereo output.
       </figcaption>
     </figure>
   )
