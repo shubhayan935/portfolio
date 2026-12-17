@@ -1,11 +1,9 @@
 import {
   ActionSpaceTable,
-  BeatSyncResultsTable,
   EnergyContinuityDiagram,
   ExternalBenchmarkTable,
   MiningPipelineDiagram,
   StageATrainingCurveDiagram,
-  StageBVerifierTable,
   V6ArchitectureDiagram,
   ZeroShotBaselineTable,
 } from "./ArticleFigures"
@@ -221,11 +219,9 @@ export default function Article() {
             disable it for freeform vocal or acapella drops without being penalized for{" "}
             <code>off_beat</code> drift scores. Fixing phase-lock in the renderer dropped all 5/5
             true house transitions from 90–183 ms down to 0.0–5.8 ms kick drift on the exact same
-            zero-shot plans (and surfaced a 4/3 harmonic BPM mis-tag on T6 and T7 that motivated
-            adding a kick-flux BPM harmonic guard in the analyzer):
+            zero-shot plans (and surfaced a 4/3 harmonic BPM mis-tag on <em>Let Me Love You</em>{" "}
+            that motivated adding a kick-flux BPM harmonic guard in the analyzer).
           </p>
-
-          <BeatSyncResultsTable />
 
           <h3>Vocal-Aware Energy Continuity</h3>
 
@@ -457,9 +453,11 @@ export default function Article() {
             training process has something mathematically representative to hillclimb. Beyond
             listening to a mix and reacting with &ldquo;this is a banger&rdquo; vs &ldquo;meh could
             be better,&rdquo; how do you actually mathematically score a DJ without introducing
-            reward hacks? Stage B keeps the reward strictly deterministic and physics-only (Table 4),
-            and auditing the verifier before launching RL surfaced two textbook reward-hack risks
-            to close first:
+            reward hacks? Stage B keeps the reward strictly deterministic and physics-only: every
+            rendered rollout starts at 1.0 (clamped to [0, 1]) and deducts only objective audio
+            defects (off-beat drift, vocal/bass/drum clashes, digital clipping, LUFS or RMS jumps,
+            excessive WSOLA stretch, harmonic dissonance, and mid-transition energy dips). Auditing
+            the verifier before launching RL surfaced two textbook reward-hack risks to close first:
           </p>
 
           <ul>
@@ -481,8 +479,6 @@ export default function Article() {
               safe, tool-free blends.
             </li>
           </ul>
-
-          <StageBVerifierTable />
 
           <h2 id="benchmarks">Benchmarking Against Apple Music AutoMix &amp; Spotify</h2>
 

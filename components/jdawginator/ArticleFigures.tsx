@@ -706,65 +706,15 @@ export function EnergyContinuityDiagram() {
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
         <strong className="font-medium text-white/75">Figure 2.</strong> Broadband RMS energy
-        continuity across all seven 32-beat (15 s) transitions of the <code className="text-white/75">v5.2</code>{" "}
-        8 s-clip GRPO set (11.94 min @ 128 BPM, which chose a different track order from T4 onward
-        than the full-song zero-shot run in Table 2). Clean energy handoffs (
+        continuity across all seven 32-beat (15 s) transitions of the{" "}
+        <code className="text-white/75">v5.2</code> 8 s-clip GRPO set (11.94 min @ 128 BPM). Clean
+        energy handoffs (
         <code className="text-white/75">T1</code>, <code className="text-white/75">T2</code>,{" "}
         <code className="text-white/75">T4</code>) hold within 0–1.7 dB of the pre/post floor,
         whereas intentional vocal spotlights and bridges (<code className="text-white/75">T3</code>,{" "}
         <code className="text-white/75">T5</code>, highlighted in amber) dip 4.6–15.5 dB on raw
         broadband RMS without sounding like an empty crossfade hole (curves show smoothed RMS
         envelopes; header stats report raw 0.5 s frame minima).
-      </figcaption>
-    </figure>
-  )
-}
-
-export function BeatSyncResultsTable() {
-  const rows = [
-    { id: "T1", pair: "Rush → What A Life", before: "90.0 ms", after: "0.0 ms", note: "True house" },
-    { id: "T2", pair: "What A Life → Break Free", before: "90.0 ms", after: "5.8 ms", note: "True house" },
-    { id: "T3", pair: "Break Free → DON'T BELIEVE IT", before: "0.0 ms", after: "0.0 ms", note: "True house" },
-    { id: "T4", pair: "DON'T BELIEVE IT → Pressure", before: "0.0 ms", after: "0.0 ms", note: "True house" },
-    { id: "T5", pair: "Pressure → Nanana", before: "104.5 ms", after: "5.8 ms", note: "True house" },
-    { id: "T6", pair: "Nanana → Let Me Love You*", before: "182.9 ms", after: "0.0 ms", note: "100.17 BPM mis-tagged 131.88" },
-    { id: "T7", pair: "Let Me Love You* → Miracle Maker", before: "116.1 ms", after: "69.7 ms", note: "off_beat, vocal_clash*" },
-  ]
-
-  return (
-    <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
-        <table className="w-full border-collapse text-left text-[13px]">
-          <thead>
-            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">Step</th>
-              <th className="px-4 py-3 font-medium">Transition</th>
-              <th className="px-4 py-3 font-medium">Before Sync</th>
-              <th className="px-4 py-3 font-medium">After Sync</th>
-              <th className="px-4 py-3 font-medium">Run Flags</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10 font-mono text-[12.5px]">
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="px-4 py-2.5 text-white/75">{r.id}</td>
-                <td className="px-4 py-2.5 font-sans text-[13px] text-white/90">{r.pair}</td>
-                <td className="px-4 py-2.5 text-white/60">{r.before}</td>
-                <td className={`px-4 py-2.5 ${r.id === "T7" ? "text-amber-300" : "text-emerald-400"}`}>
-                  {r.after}
-                </td>
-                <td className="px-4 py-2.5 font-sans text-[12.5px] text-white/55">{r.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 2.</strong> Zero-shot full-song set
-        re-rendered with CDJ Beat Sync (19.14 min @ 128.00 BPM). All 5/5 true house transitions
-        dropped from 90–183 ms down to 0.0–5.8 ms kick drift. *<em>Let Me Love You</em> is actually
-        100.17 BPM but had been mis-tagged in cached crate metadata at 131.88 BPM (4/3 harmonic),
-        which motivated adding the kick-flux BPM harmonic guard in the analyzer.
       </figcaption>
     </figure>
   )
@@ -828,7 +778,7 @@ export function ZeroShotBaselineTable() {
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 3.</strong> Zero-shot quantitative
+        <strong className="font-medium text-white/75">Table 2.</strong> Zero-shot quantitative
         baseline of base <code className="text-white/75">Inkling-Small</code> (temp = 0.0, neutral
         7-key prompt enum) on <code className="text-white/75">n = 13</code> held-out pro val and{" "}
         <code className="text-white/75">n = 7</code> Friend&apos;s live set transitions. Next-track
@@ -995,60 +945,6 @@ export function StageATrainingCurveDiagram() {
   )
 }
 
-export function StageBVerifierTable() {
-  const rows = [
-    { check: "off_beat", threshold: "beat_drift_ms > 45 ms", penalty: "-0.35", note: "Active when beat_sync = true; planned Stage B kick-flux gate restricts beat_sync = false exemption to beatless/vocal drops." },
-    { check: "vocal_clash", threshold: "vocal_clash_ratio > 0.25", penalty: "-0.25", note: "Detects simultaneous lead vocals across Deck A and Deck B." },
-    { check: "clipping", threshold: "peak > -0.15 dBFS or > 8 samples", penalty: "-0.25", note: "Hard digital ceiling protection on summed output." },
-    { check: "lufs_jump", threshold: "lufs_jump_db > 3.5 dB", penalty: "-0.20", note: "Prevents abrupt perceived loudness jumps across the handoff." },
-    { check: "bass_clash", threshold: "low_band_excess_db > 1.6 dB", penalty: "-0.20", note: "Catches doubled sub-250 Hz low end without a clean bass swap." },
-    { check: "sudden_jump", threshold: "max_step_rms_db > 4.5 dB", penalty: "-0.20", note: "Flags jarring 0.5 s energy spikes." },
-    { check: "excessive_stretch", threshold: "tempo_stretch_pct > 8.0%", penalty: "-0.20", note: "Limits WSOLA time-stretching artifacts." },
-    { check: "harmonic / dual_drum", threshold: "chroma dissonance / dual-drum onset", penalty: "-0.20 ea", note: "Deterministic checks catching dissonant harmony overlap or unstripped dual drums." },
-    { check: "drum_clash", threshold: "drum_clash_ratio > 1.38x", penalty: "-0.15", note: "Onset-flux clash across mid/high percussion bands." },
-    { check: "energy_dip", threshold: "mid_transition_dip_db > 5.5 dB", penalty: "-0.15", note: "Bypassed on quick_cut / dip_to_breakdown; vocal-aware upgrade planned." },
-    { check: "phrase / Camelot", threshold: "off-phrase or Camelot dist > 2", penalty: "-0.10 ea", note: "Soft phrase-alignment and harmonic compatibility penalty (0.02/step above 2)." },
-  ]
-
-  return (
-    <figure className="my-10">
-      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
-        <table className="w-full border-collapse text-left text-[13px]">
-          <thead>
-            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">Defect Check</th>
-              <th className="px-4 py-3 font-medium">Trigger Threshold</th>
-              <th className="px-4 py-3 font-medium">Penalty</th>
-              <th className="px-4 py-3 font-medium">Role in Stage B Verifier</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {rows.map((r) => (
-              <tr key={r.check}>
-                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-white/90">
-                  {r.check}
-                </td>
-                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-white/65">
-                  {r.threshold}
-                </td>
-                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-rose-300">
-                  {r.penalty}
-                </td>
-                <td className="px-4 py-2.5 text-[12.5px] leading-snug text-white/65">{r.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 4.</strong> Deterministic Stage B audio
-        QA verifier specification. Every rendered rollout starts at 1.0 (clamped to [0, 1]) and
-        deducts only objective DSP and psychoacoustic penalties.
-      </figcaption>
-    </figure>
-  )
-}
-
 export function ExternalBenchmarkTable() {
   const rows = [
     {
@@ -1110,7 +1006,7 @@ export function ExternalBenchmarkTable() {
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 5.</strong> Head-to-head comparison
+        <strong className="font-medium text-white/75">Table 3.</strong> Head-to-head comparison
         against consumer streaming DJs across phrase matching, tempo/beat lock, and stem control.
       </figcaption>
     </figure>
