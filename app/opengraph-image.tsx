@@ -38,23 +38,7 @@ export default async function Image() {
             padding: "56px 64px",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              fontSize: 16,
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: "rgba(255, 255, 255, 0.48)",
-              fontWeight: 400,
-            }}
-          >
-            <span>SHUBHAYAN.DEV</span>
-            <span>ENGINEERING · PRODUCT · DESIGN</span>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div style={{ display: "flex", flex: 1, alignItems: "center" }}>
             <div
               style={{
                 fontSize: 84,
