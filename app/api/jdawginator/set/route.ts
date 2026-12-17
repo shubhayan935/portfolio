@@ -7,7 +7,10 @@ const BLOB_URL =
 async function proxyAudio(request: NextRequest, method: "GET" | "HEAD") {
   const token = process.env.BLOB_READ_WRITE_TOKEN
   if (!token) {
-    return Response.redirect(new URL("/jdawginator/set.mp3", request.url), 307)
+    return new Response(null, {
+      status: 307,
+      headers: { location: "/jdawginator/set.mp3" },
+    })
   }
 
   const upstreamHeaders = new Headers({
