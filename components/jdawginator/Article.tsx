@@ -3,6 +3,8 @@ import {
   BeatSyncResultsTable,
   EnergyContinuityDiagram,
   MiningPipelineDiagram,
+  StageATrainingCurveDiagram,
+  StageBVerifierTable,
   V6ArchitectureDiagram,
   ZeroShotBaselineTable,
 } from "./ArticleFigures"
@@ -72,7 +74,7 @@ export default function Article() {
             >
               Tinker
             </a>{" "}
-            against real human DJ transitions and a deterministic audio verifier. The entire set
+            against real human DJ transitions and a deterministic audio verifier. For the entire set
             playing on this page, every transition you are hearing was made one-shot by the model.
           </p>
 
@@ -101,7 +103,7 @@ export default function Article() {
             </a>{" "}
             time-stretching, sub-160 Hz kick phase-locking,{" "}
             <a
-              href="https://github.com/pamudu123/HTDemucs"
+              href="https://github.com/facebookresearch/demucs"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -116,7 +118,10 @@ export default function Article() {
           <p>When mixing two songs, the decisions (in the simplest form) are:</p>
 
           <ol className="my-5 list-decimal space-y-2 pl-5 text-white/80">
-            <li>What timestamp of outgoing song to start mixing with what timestamp of incoming song</li>
+            <li>
+              What timestamp of the outgoing song to start mixing with what timestamp of the
+              incoming song
+            </li>
             <li>
               After separating the parts of the songs (vocals, drums, etc.) with the harness, what
               parts to mix and how (crossfades, dynamic loops, etc.)?
@@ -125,10 +130,10 @@ export default function Article() {
           </ol>
 
           <p>
-            Including the understanding of a song&apos;s phases and &ldquo;vibe&rdquo;, all of the
-            above decisions define &ldquo;taste&rdquo; for the model to train. Aside: when training
-            a model, taste often becomes about mimicking rather than defining heuristics of taste
-            itself.
+            Together with understanding a song&apos;s phrases and &ldquo;vibe,&rdquo; those
+            decisions define &ldquo;taste&rdquo; for the model to learn. In practice, training for
+            taste means imitating real human decisions rather than hand-coding heuristics for what
+            good taste should look like.
           </p>
 
           <p>
@@ -193,7 +198,9 @@ export default function Article() {
           <p>
             That single listen exposed two clean, orthogonal bottlenecks: 5/7 transitions drifted
             90–183 ms off-beat, and the base model played tracks too long (2–4 minutes) while
-            repeating a 48-beat <code>long_blend</code> on 6/7 steps.
+            repeating a 48-beat <code>long_blend</code> on 6/7 steps (the qualitative set prompt
+            restricted <code>overlap_beats</code> to 32/48/64 and hinted at smooth blends at{" "}
+            <M>{"T = 0.3"}</M>).
           </p>
 
           <h3>Why Beat Syncing Belongs in Hardware</h3>
@@ -239,8 +246,7 @@ export default function Article() {
             when to cut versus blend. Rather than inventing synthetic transition rules, I mined
             ground-truth transitions directly from real line-in pro DJ sets (5,040 sets, filtered to
             non-SoundCloud <code>archive.org</code> and Mixcloud recordings) aligned against clean
-            individual studio tracks. I later also fine-tuned on my friends&apos; set recordings,
-            but more on that later.
+            individual studio tracks, plus recordings of my friends&apos; live sets.
           </p>
 
           <h3>Solving the Chroma False-Positive Trap</h3>
@@ -349,11 +355,13 @@ export default function Article() {
           <h2 id="post-training">Two-Stage Post-Training &amp; Token Economics</h2>
 
           <p>
-            I evaluated base <code>Inkling-Small</code> at <M>{"T = 0"}</M> against both human
-            benchmarks to establish a clean quantitative baseline. Even with full-song audio and
-            100% JSON validity, the un-tuned zero-shot model collapsed onto a single template
-            (32-beat <code>bass_swap</code> on 7/7 friend transitions and 12/13 pro val transitions)
-            and missed human cue timing by over 33 seconds on average:
+            I evaluated base <code>Inkling-Small</code> at <M>{"T = 0"}</M> with a neutral 7-key
+            prompt (all 8 overlap buckets from 4 to 96 beats) against both human benchmarks to
+            establish a clean quantitative baseline. Even with full-song audio and 100% JSON
+            validity, the un-tuned zero-shot policy collapsed onto whichever canonical move the
+            prompt subtly anchored: 48-beat <code>long_blend</code> in the qualitative run above,
+            and deterministic 32-beat <code>bass_swap</code> (7/7 friend, 12/13 pro val) on the
+            neutral eval prompt, missing human cue timing by over 33 seconds on average:
           </p>
 
           <ZeroShotBaselineTable />
@@ -370,27 +378,38 @@ export default function Article() {
           </p>
 
           <p>
-            Running full-song multimodal SFT also helped me save heavily on training costs. At 5
-            full songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
-            (~255k tokens/step, roughly $10 per 20 steps at ~$1.80/1M tokens). Switching to 2-song
-            pair mode (~11k tokens/example, ~$3.60/epoch) or 3-song 2-candidate mode (~16k
-            tokens/example, ~$5.40/epoch) cuts full-song training cost by 2–3× while keeping full
-            song arcs in context. This was super important since I&apos;m not a heavily funded neo
-            lab{" "}
-            <a
-              href="https://www.google.com/search?udm=2&q=:sadge:"
-              target="_blank"
-              rel="noopener noreferrer"
+            Running full-song multimodal SFT also forced sharp token-economics tradeoffs. At 5 full
+            songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
+            (~255k tokens/step, roughly $10 per 20 steps at ~$1.80/1M tokens), which is where the
+            initial run paused on Tinker billing at step 20/72 before Epoch 1 saved a checkpoint.
+            Switching to 2-song pair mode (~11k tokens/example, ~$3.60/epoch) cuts cost 3× for
+            training cue timing, overlap length, and transition style (at the tradeoff of dropping
+            candidate distractors for <code>next_track_id</code> selection), while 3-song
+            2-candidate mode (~16k tokens/example, ~$5.40/epoch) preserves track-selection
+            supervision at 2× lower cost. Pairing 2-song cue-timing epochs with 3-song selection
+            epochs makes full-song SFT cheap enough to iterate on without a heavily funded neo lab{" "}
+            <span
+              className="group relative inline-block cursor-default border-b border-dotted border-white/35 font-mono text-[0.9em] text-white/70"
+              tabIndex={0}
+              aria-label="sadge"
             >
               :sadge:
-            </a>
+              <span
+                role="tooltip"
+                className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 rounded border border-white/15 bg-neutral-950/95 px-2 py-1 text-lg leading-none opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+              >
+                😔
+              </span>
+            </span>
           </p>
+
+          <StageATrainingCurveDiagram />
 
           <h3>Stage B: Physics-Only Full-Song GRPO for CDJ Tools</h3>
 
           <p>
-            Stage A teaches human taste (what track to play and where to phrase it), while Stage B
-            starts from the Stage A checkpoint with zero cue overrides and runs on-policy{" "}
+            Stage A teaches human taste (what track to play and where to phrase it in seconds), while
+            the planned Stage B run maps those cues onto the nearest 4-beat bar and runs on-policy{" "}
             <a
               href="https://cameronrwolfe.substack.com/p/grpo"
               target="_blank"
@@ -398,30 +417,55 @@ export default function Article() {
             >
               GRPO
             </a>{" "}
-            to teach CDJ execution tools (<code>stem_strip_blend</code>, <code>trim_b_db</code>,{" "}
-            <code>hpf_sweep</code>, <code>echo_out</code>, loops, and teases):
+            over the expanded <code>RenderSpec</code> CDJ toolset. Because on-policy RL cannot
+            reliably explore brand-new JSON fields that have near-zero probability under Stage
+            A&apos;s 7-key prior, bridging Stage A to Stage B requires a small curated SFT warmup
+            (~25–30 DSP-verified creative-tool demos) or prompt-conditioned schema expansion before
+            RL rollouts start.
+          </p>
+
+          <p>
+            The Tinker GRPO loop uses <code>importance_sampling</code> loss (LoRA rank 32,{" "}
+            <M>{"\\text{lr} = 2\\times 10^{-5}"}</M>, <M>{"T = 0.85"}</M>, group size{" "}
+            <M>{"G = 4"}</M>, 4 prompts/step across 20 steps = 320 rollouts, no explicit KL{" "}
+            <M>{"\\beta"}</M> term), applying uniform per-group advantage across completion tokens
+            and skipping zero-variance groups (<M>{"\\sigma_g < 10^{-6}"}</M>):
           </p>
 
           <M display>
-            {"A_i = \\frac{r_i - \\mu_g}{\\sigma_g + \\varepsilon}, \\quad i \\in \\{1, \\dots, G\\}"}
+            {"A_i = \\frac{r_i - \\mu_g}{\\sigma_g + 10^{-6}}, \\quad i \\in \\{1, \\dots, G\\}"}
           </M>
 
           <p>
             In my opinion, the verifier is the most important step in any RL project. Beyond
             listening to a mix and reacting with &ldquo;this is a banger&rdquo; vs &ldquo;meh could
             be better,&rdquo; how do you actually mathematically score a DJ without introducing
-            reward hacks? Stage B deliberately keeps the reward deterministic/mathematical: every
-            rendered rollout starts at 1.0 and deducts deterministic audio defect penalties (−0.35
-            for <code>off_beat</code> drift above 45 ms when <code>beat_sync=true</code> and
-            bypassed when <code>beat_sync=false</code>; −0.25 for vocal clash above 0.25 or clipping
-            above −0.15 dBFS / 8+ clipped samples; −0.20 each for LUFS jump above 3.5 dB, sub-250 Hz
-            bass clash above 1.6 dB, sudden 0.5 s RMS jump above 4.5 dB, tempo stretch above 8%, or
-            psychoacoustic harmonic/dual-drum clash; −0.15 for onset-flux drum clash above 1.38× or
-            energy dip above 5.5 dB; −0.10 for phrase misalignment; up to −0.10 for Camelot distance
-            above 2). Because the verifier checks only physical audio cleanliness and leaves phrasing
-            freedom to the Stage A prior, RL learns to reach for stem strips, EQ trims, and exit FX
-            when the audio calls for them instead of collapsing into a synthetic template.
+            reward hacks? Stage B keeps the reward strictly deterministic and physics-only (Table 4),
+            and auditing the verifier before launching RL surfaced two textbook reward-hack risks
+            to close first:
           </p>
+
+          <ul>
+            <li>
+              <strong>The <code>beat_sync=false</code> dodge:</strong> Bypassing{" "}
+              <code>off_beat</code> (−0.35) unconditionally when <code>beat_sync=false</code> lets
+              GRPO flip sync off on kick-heavy house tracks to evade drift penalties. The Stage B
+              fix gates that exemption on low-band (&lt;160 Hz) kick-flux presence, allowing{" "}
+              <code>beat_sync=false</code> only on beatless/vocal drops or <code>quick_cut</code>{" "}
+              transitions.
+            </li>
+            <li>
+              <strong>Penalty-only conservatism collapse:</strong> Starting at 1.0 and only
+              deducting audio defects teaches defect-fixing tools (<code>stem_strip_blend</code>,{" "}
+              <code>trim_b_db</code>, <code>hpf_sweep</code>) cleanly, but gives zero positive
+              gradient to use creative moves (<code>loop_a_tighten</code>, <code>tease_b</code>,{" "}
+              <code>hold_a_stem</code>). Pairing the physics verifier with the small curated SFT
+              tool-demo warmup (or an explicit exploration term) keeps RL from collapsing into
+              safe, tool-free blends.
+            </li>
+          </ul>
+
+          <StageBVerifierTable />
 
           <h2 id="v1-v5-learnings">Learnings from the first 6 architecture/model iterations</h2>
 
@@ -451,7 +495,7 @@ export default function Article() {
             vocal proxy (<code>V</code>) flagged bright synths as <code>V=1.00</code>.
           </p>
 
-          <h3>v5–v6: Audio-Native 8-Second Clips &amp; Synthetic Blends</h3>
+          <h3>v5: Audio-Native 8-Second Clips &amp; Synthetic Blends</h3>
 
           <p>
             Switching to audio-native <code>Inkling-Small</code> with 16 kHz WAV{" "}

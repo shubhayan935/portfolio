@@ -544,11 +544,11 @@ const RMS_PANELS = [
     title: "Pressure → Under Control",
     stats: "pre -15.3 dB · min -30.8 dB (vs floor -0.5 dB) · post -30.2 dB",
     pre: -15.3,
-    post: -26.0,
+    post: -30.2,
     highlight: false,
     pts: [
       [-7.8, -15.3], [-4.5, -15.0], [-1.0, -16.3], [0.8, -14.9], [5.0, -15.1], [10.5, -15.5],
-      [13.0, -15.7], [13.8, -20.5], [14.3, -26.0],
+      [13.0, -15.7], [13.8, -20.5], [14.3, -30.8], [16.5, -30.2], [20.0, -30.2], [23.0, -30.2],
     ],
   },
   {
@@ -577,8 +577,8 @@ export function EnergyContinuityDiagram() {
 
   const xOf = (s: number) => left + ((s + 8) / 31) * plotW
   const yOf = (db: number, y0: number) => {
-    const clamped = Math.max(-26, Math.min(-8, db))
-    return y0 + ((-8 - clamped) / 18) * panelH
+    const clamped = Math.max(-32, Math.min(-8, db))
+    return y0 + ((-8 - clamped) / 24) * panelH
   }
 
   return (
@@ -586,7 +586,7 @@ export function EnergyContinuityDiagram() {
       <div className="overflow-x-auto border border-white/15 bg-black/50 p-4 sm:p-6" tabIndex={0}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5 font-mono text-[11px] text-white/55">
           <span className="uppercase tracking-[0.14em]">
-            7-Transition Broadband RMS Profiles (dBFS)
+            7-Transition Broadband RMS Profiles · v5.2 GRPO Set (dBFS)
           </span>
           <div className="flex flex-wrap items-center gap-4 text-[10.5px]">
             <span className="flex items-center gap-1.5">
@@ -657,8 +657,8 @@ export function EnergyContinuityDiagram() {
                 {/* Overlap window 0..15s */}
                 <rect x={ovX} y={y0} width={ovW} height={panelH} fill="rgba(251,191,36,0.10)" />
 
-                {/* Y gridlines (-10, -15, -20, -25) */}
-                {[-10, -15, -20, -25].map((db) => {
+                {/* Y gridlines (-10, -16, -22, -28) */}
+                {[-10, -16, -22, -28].map((db) => {
                   const gy = yOf(db, y0)
                   return (
                     <g key={db}>
@@ -688,7 +688,7 @@ export function EnergyContinuityDiagram() {
                   strokeWidth="1"
                   strokeDasharray="4 3"
                 />
-                {p.post > -26 && (
+                {p.post > -32 && (
                   <line
                     x1={left}
                     y1={yOf(p.post, y0)}
@@ -741,7 +741,9 @@ export function EnergyContinuityDiagram() {
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
         <strong className="font-medium text-white/75">Figure 2.</strong> Broadband RMS energy
-        continuity across all seven transitions of a full-song set. Clean energy handoffs (
+        continuity across all seven 32-beat (15 s) transitions of the <code className="text-white/75">v5.2</code>{" "}
+        8 s-clip GRPO set (11.94 min @ 128 BPM, which chose a different track order from T4 onward
+        than the full-song zero-shot run in Table 2). Clean energy handoffs (
         <code className="text-white/75">T1</code>, <code className="text-white/75">T2</code>,{" "}
         <code className="text-white/75">T4</code>) hold within 0–1.7 dB of the pre/post floor,
         whereas intentional vocal spotlights and bridges (<code className="text-white/75">T3</code>,{" "}
@@ -805,7 +807,7 @@ export function BeatSyncResultsTable() {
 export function ZeroShotBaselineTable() {
   const rows = [
     {
-      split: "Friend Live Set (n = 7)",
+      split: "Zero-Shot · Friend Live Set (n = 7)",
       valid: "100%",
       track: "0.0%",
       style: "0.0%",
@@ -813,16 +815,40 @@ export function ZeroShotBaselineTable() {
       cueIn: "17.0 s",
       overlap: "29.1 b",
       collapse: "cue_out_a = 168 s, 32b bass_swap (7/7)",
+      pending: false,
     },
     {
-      split: "Held-Out Pro Val (n = 13, 5 unseen sets)",
+      split: "Zero-Shot · Held-Out Pro Val (n = 13)",
       valid: "100%",
       track: "23.1%",
       style: "15.4%",
       cueOut: "36.5 s (17.0%)",
       cueIn: "19.6 s",
       overlap: "30.5 b",
-      collapse: "32b (13/13), bass_swap (12/13)",
+      collapse: "5 unseen sets · 32b (13/13), bass_swap (12/13)",
+      pending: false,
+    },
+    {
+      split: "Stage A SFT · Val & Friend Splits",
+      valid: "TBD",
+      track: "TBD",
+      style: "TBD",
+      cueOut: "TBD",
+      cueIn: "TBD",
+      overlap: "TBD",
+      collapse: "Paused at step 20/72 (CE 0.6792 → 0.2998) before Epoch 1 eval",
+      pending: true,
+    },
+    {
+      split: "Stage B GRPO · Val & Friend Splits",
+      valid: "TBD",
+      track: "TBD",
+      style: "TBD",
+      cueOut: "TBD",
+      cueIn: "TBD",
+      overlap: "TBD",
+      collapse: "Planned after Stage A Epoch 1 + curated RenderSpec tool warmup",
+      pending: true,
     },
   ]
 
@@ -832,7 +858,7 @@ export function ZeroShotBaselineTable() {
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">Eval Split</th>
+              <th className="px-4 py-3 font-medium">Checkpoint &amp; Eval Split</th>
               <th className="px-4 py-3 font-medium">Valid JSON</th>
               <th className="px-4 py-3 font-medium">Next-Track</th>
               <th className="px-4 py-3 font-medium">Style</th>
@@ -843,28 +869,251 @@ export function ZeroShotBaselineTable() {
           </thead>
           <tbody className="divide-y divide-white/10 font-mono text-[12.5px]">
             {rows.map((r) => (
-              <tr key={r.split}>
+              <tr key={r.split} className={r.pending ? "bg-white/[0.015]" : undefined}>
                 <td className="px-4 py-3 font-sans text-[13px] text-white/90">
                   <div>{r.split}</div>
                   <div className="mt-0.5 font-mono text-[11px] text-white/45">{r.collapse}</div>
                 </td>
-                <td className="px-4 py-3 text-emerald-400">{r.valid}</td>
-                <td className="px-4 py-3 text-amber-300">{r.track}</td>
-                <td className="px-4 py-3 text-amber-300">{r.style}</td>
-                <td className="px-4 py-3 text-white/75">{r.cueOut}</td>
-                <td className="px-4 py-3 text-white/75">{r.cueIn}</td>
-                <td className="px-4 py-3 text-white/75">{r.overlap}</td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-emerald-400"}`}>
+                  {r.valid}
+                </td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-amber-300"}`}>
+                  {r.track}
+                </td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-amber-300"}`}>
+                  {r.style}
+                </td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
+                  {r.cueOut}
+                </td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
+                  {r.cueIn}
+                </td>
+                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
+                  {r.overlap}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 3.</strong> Zero-shot quantitative
-        baseline of base <code className="text-white/75">Inkling-Small</code> (temp = 0.0, fixed
-        prompt enum) evaluated against real human DJ ground truth before Stage A SFT. Next-track
-        accuracy on held-out pro val (23.1%) was below 25% random chance, and the base policy
-        collapsed onto a single 32-beat <code className="text-white/75">bass_swap</code> template.
+        <strong className="font-medium text-white/75">Table 3.</strong> Quantitative real-DJ
+        benchmark table comparing base <code className="text-white/75">Inkling-Small</code>{" "}
+        zero-shot (temp = 0.0, neutral 7-key prompt enum) against the queued Stage A SFT and Stage B
+        GRPO checkpoints on the same <code className="text-white/75">n = 13</code> held-out pro val
+        (7.7% per transition) and <code className="text-white/75">n = 7</code> friend-live splits.
+        Zero-shot next-track accuracy on pro val (23.1%) sits at 25% random chance, with
+        deterministic collapse onto 32-beat <code className="text-white/75">bass_swap</code>.
+      </figcaption>
+    </figure>
+  )
+}
+
+const STAGE_A_LOSS: [number, number][] = [
+  [1, 0.6557], [2, 0.7238], [3, 0.6906], [4, 0.6395], [5, 0.6810],
+  [6, 0.6388], [7, 0.6371], [8, 0.5833], [9, 0.5295], [10, 0.4746],
+  [11, 0.4122], [12, 0.3887], [13, 0.3456], [14, 0.3361], [15, 0.2899],
+  [16, 0.3013], [17, 0.3348], [18, 0.3356], [19, 0.3176], [20, 0.2998],
+]
+
+export function StageATrainingCurveDiagram() {
+  const left = 50
+  const right = 430
+  const top = 36
+  const bottom = 196
+  const plotW = right - left
+  const plotH = bottom - top
+
+  const xOf = (step: number) => left + ((step - 1) / 19) * plotW
+  const yOf = (loss: number) => top + ((0.8 - loss) / 0.6) * plotH
+
+  const lossPath = STAGE_A_LOSS.map(
+    ([s, l], i) => `${i === 0 ? "M" : "L"} ${xOf(s).toFixed(1)} ${yOf(l).toFixed(1)}`
+  ).join(" ")
+
+  const areaPath = `${lossPath} L ${xOf(20).toFixed(1)} ${bottom} L ${xOf(1).toFixed(1)} ${bottom} Z`
+
+  const econBars = [
+    { label: "5-song (4 cand.)", tok: "~32k tok/ex", cost: "~$10 / 20 steps", pct: 100, color: "#a78bfa", note: "Track selection + cues" },
+    { label: "3-song (2 cand.)", tok: "~16k tok/ex", cost: "~$5.40 / epoch", pct: 50, color: "#38bdf8", note: "2x cheaper selection" },
+    { label: "2-song pair", tok: "~11k tok/ex", cost: "~$3.60 / epoch", pct: 34, color: "#34d399", note: "Cue timing & style only" },
+  ]
+
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-white/15 bg-black/50 p-4 sm:p-6" tabIndex={0}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5 font-mono text-[11px] text-white/55">
+          <span className="uppercase tracking-[0.14em]">
+            Stage A Full-Song SFT Dynamics &amp; Context Economics
+          </span>
+          <span className="text-emerald-400">CE 0.6792 → 0.2998 (−55.9% in 20 steps)</span>
+        </div>
+
+        <svg
+          viewBox="0 0 740 232"
+          className="block h-auto w-full min-w-[620px]"
+          role="img"
+          aria-label="Stage A full-song SFT cross-entropy loss curve dropping from 0.6792 epoch-0 validation baseline to 0.2998 at step 20 alongside token economics comparison for 5-song, 3-song, and 2-song context modes"
+        >
+          {/* Left panel title */}
+          <text x={left} y="18" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace">
+            ASSISTANT-ONLY CE LOSS (LO-RA RANK 32, BS 8, ~5.5M TOK)
+          </text>
+
+          {/* Plot box */}
+          <rect x={left} y={top} width={plotW} height={plotH} fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
+
+          {/* Horizontal gridlines */}
+          {[0.8, 0.6, 0.4, 0.2].map((v) => {
+            const gy = yOf(v)
+            return (
+              <g key={v}>
+                <line x1={left} y1={gy} x2={right} y2={gy} stroke="rgba(255,255,255,0.06)" />
+                <text x={left - 8} y={gy + 3} fill="rgba(255,255,255,0.42)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+                  {v.toFixed(1)}
+                </text>
+              </g>
+            )
+          })}
+
+          {/* Epoch-0 Val CE baseline */}
+          <line
+            x1={left}
+            y1={yOf(0.6792)}
+            x2={right}
+            y2={yOf(0.6792)}
+            stroke="#fbbf24"
+            strokeOpacity="0.8"
+            strokeWidth="1.1"
+            strokeDasharray="4 3"
+          />
+          <text x={right - 4} y={yOf(0.6792) - 5} fill="#fcd34d" fontSize="8.3" textAnchor="end" fontFamily="monospace">
+            Epoch-0 Val CE: 0.6792
+          </text>
+
+          {/* Area fill + loss curve */}
+          <path d={areaPath} fill="rgba(52,211,153,0.10)" />
+          <path d={lossPath} fill="none" stroke="#34d399" strokeWidth="2" strokeLinejoin="round" />
+
+          {/* Step dots */}
+          {STAGE_A_LOSS.map(([s, l]) => (
+            <circle
+              key={s}
+              cx={xOf(s)}
+              cy={yOf(l)}
+              r={s === 20 ? 3.5 : 2}
+              fill={s === 20 ? "#6ee7b7" : "#34d399"}
+            />
+          ))}
+
+          {/* Step 20 callout */}
+          <text x={xOf(20) - 6} y={yOf(0.2998) + 15} fill="#6ee7b7" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            Step 20: 0.2998 (billing pause)
+          </text>
+
+          {/* X-axis ticks */}
+          {[1, 5, 10, 15, 20].map((s) => (
+            <text key={s} x={xOf(s)} y={bottom + 14} fill="rgba(255,255,255,0.45)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
+              {s}
+            </text>
+          ))}
+          <text x={(left + right) / 2} y={bottom + 28} fill="rgba(255,255,255,0.45)" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
+            Gradient Step (5 full songs / example · ~255k tok/step)
+          </text>
+
+          {/* Vertical divider */}
+          <line x1="454" y1="20" x2="454" y2="216" stroke="rgba(255,255,255,0.1)" />
+
+          {/* Right panel: Token economics */}
+          <text x="472" y="18" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace">
+            FULL-SONG CONTEXT MODES
+          </text>
+
+          {econBars.map((b, idx) => {
+            const by = 46 + idx * 58
+            const maxBarW = 248
+            const barW = (b.pct / 100) * maxBarW
+            return (
+              <g key={b.label}>
+                <text x="472" y={by} fill="rgba(255,255,255,0.88)" fontSize="9.8" fontWeight="600" fontFamily="monospace">
+                  {b.label}
+                </text>
+                <text x="720" y={by} fill="rgba(255,255,255,0.52)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
+                  {b.cost}
+                </text>
+                <rect x="472" y={by + 7} width={maxBarW} height="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.10)" />
+                <rect x="472" y={by + 7} width={barW} height="12" fill={b.color} fillOpacity="0.65" />
+                <text x="472" y={by + 31} fill="rgba(255,255,255,0.5)" fontSize="8.4" fontFamily="monospace">
+                  {b.tok} · {b.note}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
+        <strong className="font-medium text-white/75">Figure 4.</strong> Verified Stage A full-song
+        SFT training curve (steps 1–20 on <code className="text-white/75">186</code> mined
+        transitions against the <code className="text-white/75">0.6792</code> epoch-0 held-out val
+        CE baseline) alongside full-song token economics. Training paused at step 20/72 (~5.5M
+        tokens) on Tinker billing before Epoch 1 checkpoint eval; resuming with 2-song pair epochs
+        (cue timing and style) plus 3-song candidate epochs (track selection) cuts per-epoch cost by
+        2–3×.
+      </figcaption>
+    </figure>
+  )
+}
+
+export function StageBVerifierTable() {
+  const rows = [
+    { check: "off_beat", threshold: "beat_drift_ms > 45 ms", penalty: "-0.35", note: "Active when beat_sync = true; planned Stage B kick-flux gate restricts beat_sync = false exemption to beatless/vocal drops." },
+    { check: "vocal_clash", threshold: "vocal_clash_ratio > 0.25", penalty: "-0.25", note: "Detects simultaneous lead vocals across Deck A and Deck B." },
+    { check: "clipping", threshold: "peak > -0.15 dBFS or > 8 samples", penalty: "-0.25", note: "Hard digital ceiling protection on summed output." },
+    { check: "lufs_jump", threshold: "lufs_jump_db > 3.5 dB", penalty: "-0.20", note: "Prevents abrupt perceived loudness jumps across the handoff." },
+    { check: "bass_clash", threshold: "low_band_excess_db > 1.6 dB", penalty: "-0.20", note: "Catches doubled sub-250 Hz low end without a clean bass swap." },
+    { check: "sudden_jump", threshold: "max_step_rms_db > 4.5 dB", penalty: "-0.20", note: "Flags jarring 0.5 s energy spikes." },
+    { check: "excessive_stretch", threshold: "tempo_stretch_pct > 8.0%", penalty: "-0.20", note: "Limits WSOLA time-stretching artifacts." },
+    { check: "harmonic / dual_drum", threshold: "psychoacoustic critic flags", penalty: "-0.20 ea", note: "Catches dissonant harmony overlap or unstripped dual drums." },
+    { check: "drum_clash", threshold: "drum_clash_ratio > 1.38x", penalty: "-0.15", note: "Onset-flux clash across mid/high percussion bands." },
+    { check: "energy_dip", threshold: "mid_transition_dip_db > 5.5 dB", penalty: "-0.15", note: "Bypassed on quick_cut / dip_to_breakdown; vocal-aware upgrade planned." },
+    { check: "phrase / Camelot", threshold: "off-phrase or Camelot dist > 2", penalty: "-0.10 ea", note: "Soft phrase-alignment and harmonic compatibility penalty (0.02/step above 2)." },
+  ]
+
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
+        <table className="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
+              <th className="px-4 py-3 font-medium">Defect Check</th>
+              <th className="px-4 py-3 font-medium">Trigger Threshold</th>
+              <th className="px-4 py-3 font-medium">Penalty</th>
+              <th className="px-4 py-3 font-medium">Role in Stage B Verifier</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {rows.map((r) => (
+              <tr key={r.check}>
+                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-white/90">
+                  {r.check}
+                </td>
+                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-white/65">
+                  {r.threshold}
+                </td>
+                <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-rose-300">
+                  {r.penalty}
+                </td>
+                <td className="px-4 py-2.5 text-[12.5px] leading-snug text-white/65">{r.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
+        <strong className="font-medium text-white/75">Table 4.</strong> Deterministic Stage B audio
+        QA verifier specification. Every rendered rollout starts at 1.0 (clamped to [0, 1]) and
+        deducts only objective DSP and psychoacoustic penalties.
       </figcaption>
     </figure>
   )
