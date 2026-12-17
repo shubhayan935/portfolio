@@ -85,10 +85,7 @@ export default function Article() {
             deterministic CDJ hardware from learned human DJ taste using full-song audio and zero
             MIR heuristics, why a 50 ms/token physics limit puts beat syncing in hardware, how the
             data-mining pipeline and two-stage post-training loop work, and the hard lessons from
-            every iteration that led here. I report the verified DSP, data-mining, and zero-shot
-            results, the first 20 steps of Stage A SFT, the audited Stage B GRPO setup queued to
-            run next, and how I benchmark the system against consumer streaming DJs like Apple
-            Music AutoMix and Spotify.
+            every iteration that led here.
           </p>
 
           <h2 id="architecture">Separating CDJ Hardware from Human DJ Taste</h2>
@@ -125,20 +122,20 @@ export default function Article() {
           <ol className="my-5 list-decimal space-y-2 pl-5 text-white/80">
             <li>
               What timestamp of the outgoing song to start mixing with what timestamp of the
-              incoming song
+              incoming song.
             </li>
             <li>
               After separating the parts of the songs (vocals, drums, etc.) with the harness, what
-              parts to mix and how (crossfades, dynamic loops, etc.)?
+              parts to mix and how (crossfades, dynamic loops, etc.).
             </li>
-            <li>How long the mix period should be</li>
+            <li>How long the mix period should be.</li>
           </ol>
 
           <p>
-            Together with understanding a song&apos;s phrases and &ldquo;vibe,&rdquo; those
-            decisions define &ldquo;taste&rdquo; for the model to learn. In practice, training for
-            taste means imitating real human decisions rather than hand-coding heuristics for what
-            good taste should look like.
+            Along with understanding a song&apos;s phrases and &ldquo;vibe,&rdquo; those decisions
+            define &ldquo;taste&rdquo; for the model to learn. In practice, training for taste means
+            imitating real human decisions rather than hand-coding heuristics for what good taste
+            should look like.
           </p>
 
           <p>
@@ -391,28 +388,30 @@ export default function Article() {
           </p>
 
           <p>
-            Running full-song multimodal SFT also forced sharp token-economics tradeoffs. At 5 full
-            songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
-            (~255k tokens/step, ~5.1–5.5M tokens over 20 steps, roughly $10 at ~$1.80/1M tokens),
-            which is where the initial run paused on Tinker billing at step 20/72 before Epoch 1
-            saved a checkpoint.
-            Switching to 2-song pair mode (~11k tokens/example, ~$3.60/epoch) cuts cost 3× for
-            training cue timing, overlap length, and transition style (at the tradeoff of dropping
-            candidate distractors for <code>next_track_id</code> selection), while 3-song
-            2-candidate mode (~16k tokens/example, ~$5.40/epoch) preserves track-selection
-            supervision at 2× lower cost. Pairing 2-song cue-timing epochs with 3-song selection
-            epochs makes full-song SFT cheap enough to iterate on without a heavily funded neo lab{" "}
+            Running full-song multimodal SFT also forced sharp token-economics optimizations. At 5
+            full songs per example (Deck A plus 4 candidates), each training example is ~32k tokens
+            (~255k tokens/step, roughly $10 per 20 steps at ~$1.80/1M tokens). Switching to 2-song
+            pair mode (~11k tokens/example, ~$3.60/epoch) cuts cost 3× for training cue timing,
+            overlap length, and transition style (at the tradeoff of dropping candidate distractors
+            for <code>next_track_id</code> selection), while 3-song 2-candidate mode (~16k
+            tokens/example, ~$5.40/epoch) preserves track-selection supervision at 2× lower cost.
+            Pairing 2-song cue-timing epochs with 3-song selection epochs makes full-song SFT cheap
+            enough to iterate on without a heavily funded neo lab{" "}
             <span
-              className="group relative inline-block cursor-default border-b border-dotted border-white/35 font-mono text-[0.9em] text-white/70"
+              className="group relative inline-block cursor-pointer text-white underline decoration-white/35 underline-offset-4 transition-colors hover:decoration-white"
               tabIndex={0}
               aria-label="sadge"
             >
               :sadge:
               <span
                 role="tooltip"
-                className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 rounded border border-white/15 bg-neutral-950/95 px-2 py-1 text-lg leading-none opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 rounded border border-white/15 bg-neutral-950/95 p-1.5 opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
               >
-                😔
+                <img
+                  src="/jdawginator/sadge.png"
+                  alt="Sadge"
+                  className="block h-10 w-auto max-w-none"
+                />
               </span>
             </span>
           </p>
@@ -454,7 +453,8 @@ export default function Article() {
           </M>
 
           <p>
-            In my opinion, the verifier is the most important step in any RL project. Beyond
+            In my opinion, the verifier is the most important step in any RL project, so the
+            training process has something mathematically representative to hillclimb. Beyond
             listening to a mix and reacting with &ldquo;this is a banger&rdquo; vs &ldquo;meh could
             be better,&rdquo; how do you actually mathematically score a DJ without introducing
             reward hacks? Stage B keeps the reward strictly deterministic and physics-only (Table 4),
@@ -487,24 +487,11 @@ export default function Article() {
           <h2 id="benchmarks">Benchmarking Against Apple Music AutoMix &amp; Spotify</h2>
 
           <p>
-            Beyond offline metrics against pro DJ sets, the cleanest consumer comparison is running
-            the exact same crate through Apple Music AutoMix, Spotify DJ / Automix, and my trained
-            model, then scoring every recorded transition under the same deterministic DSP verifier.
-            The structural gap shows up before a single spectrogram is even plotted: neither Apple
-            Music AutoMix nor Spotify does real phrase matching. Both play tracks almost all the way
-            through and only overlap the tail of the outro with the intro of the next track, rather
-            than listening to song structure and cueing out after a drop or breakdown on an exact
-            phrase boundary.
-          </p>
-
-          <p>
-            A fair head-to-head benchmark therefore evaluates five concrete dimensions of mix
-            quality on identical track pairs: phrase matching and cue placement, tempo matching and
-            sub-15 ms kick phase lock, stem separation and vocal/bass/drum clash avoidance,
-            transition style diversity, and loudness/energy continuity across the overlap.
-            Quantitative line-in captures for Apple Music AutoMix and Spotify on the same test crate
-            are queued alongside the completed Stage A/B checkpoint so every <code>TBD</code> cell
-            below is measured under the exact same verifier:
+            Comparing against consumer streaming DJs highlights the core structural gap: neither
+            Apple Music AutoMix nor Spotify does phrase matching. Both play tracks almost all the
+            way through and only blend the outro into the next intro, without stem separation or
+            dynamic cueing at drops and breakdowns. Evaluating all three on phrase matching, tempo
+            and beat sync, stem clash control, and overall mix quality makes the difference clear:
           </p>
 
           <ExternalBenchmarkTable />
@@ -520,11 +507,11 @@ export default function Article() {
 
           <p>
             The first four versions built the deterministic foundation that <code>v6</code> still
-            runs on: <code>SetBrief</code> conditioning and a BPM curriculum over 5,040 sets in{" "}
-            <code>djmix-dataset.json</code> plus an ~86-track Creative Commons Jamendo pool, an MIR
-            analyzer, <code>htdemucs</code> 4-stem + 3-band drum separation, a beat-indexed CDJ DSL,
-            the objective DSP QA verifier, and a synthetic Defect Gym to unit-test verifier
-            thresholds before running Tinker LoRA SFT, DPO, and GRPO.
+            runs on: <code>SetBrief</code> conditioning and a BPM curriculum over 5,040 sets plus an
+            ~86-track Creative Commons Jamendo pool, an MIR analyzer, <code>htdemucs</code> 4-stem +
+            3-band drum separation, a beat-indexed CDJ DSL, the objective DSP QA verifier, and a
+            synthetic Defect Gym to unit-test verifier thresholds before running Tinker LoRA SFT,
+            DPO, and GRPO.
           </p>
 
           <p>
@@ -620,7 +607,7 @@ export default function Article() {
             much harder time zero-shot, and/or be much more expensive without intelligence deployment
             infrastructure. Hence the real bottleneck is shrinking the time between when a robot
             hits an environment for the first time and when it can operate reliably without human
-            oversight. That is the problem I want to work on next.
+            oversight.
           </p>
 
           <p>

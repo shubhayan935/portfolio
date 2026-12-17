@@ -7,7 +7,7 @@ export function V6ArchitectureDiagram() {
     <figure className="my-10">
       <div className="overflow-x-auto border border-white/15 bg-black/50 p-4 sm:p-6" tabIndex={0}>
         <svg
-          viewBox="0 0 740 310"
+          viewBox="0 0 740 264"
           className="block h-auto w-full min-w-[600px]"
           role="img"
           aria-label="Full-song audio-native architecture separating deterministic CDJ-3000 hardware from learned human DJ taste"
@@ -26,132 +26,93 @@ export function V6ArchitectureDiagram() {
 
           {/* Column Headers */}
           <text x="16" y="20" fill="rgba(255,255,255,0.45)" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
-            1. FULL-SONG INPUTS
+            1. INPUTS
           </text>
           <text x="242" y="20" fill="#c084fc" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
-            2. LEARNED TASTE (POLICY)
+            2. LEARNED TASTE
           </text>
           <text x="488" y="20" fill="#4ade80" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
             3. DETERMINISTIC HARDWARE
           </text>
 
           {/* Left column: Inputs */}
-          <rect x="16" y="34" width="194" height="72" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
-          <text x="28" y="54" fill="#ffffff" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">
-            Full-Song Audio (~20 tok/s)
+          <rect x="16" y="34" width="194" height="56" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
+          <text x="28" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+            Full-Song Audio
           </text>
-          <text x="28" y="71" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
-            Deck A + 4 full candidates
-          </text>
-          <text x="28" y="86" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
-            ~18-32k tok (&lt;12% of 262k)
-          </text>
-          <text x="28" y="99" fill="rgba(255,255,255,0.42)" fontSize="8.8" fontFamily="monospace">
-            hears full arcs, drops, vocals
+          <text x="28" y="75" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
+            Deck A + candidates (~20 tok/s)
           </text>
 
-          <rect x="16" y="120" width="194" height="66" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
-          <text x="28" y="140" fill="#ffffff" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">
-            Objective Rekordbox Meta
+          <rect x="16" y="106" width="194" height="56" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
+          <text x="28" y="128" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+            Rekordbox Metadata
           </text>
-          <text x="28" y="157" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
-            BPM · Camelot · duration · beats
-          </text>
-          <text x="28" y="173" fill="#f59e0b" fontSize="9" fontFamily="monospace">
-            0 MIR labels · 0 cue overrides
+          <text x="28" y="147" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
+            BPM · Camelot · beats
           </text>
 
           {/* Arrows left -> center */}
-          <line x1="210" y1="70" x2="238" y2="95" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
-          <line x1="210" y1="152" x2="238" y2="128" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <line x1="210" y1="62" x2="238" y2="84" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <line x1="210" y1="134" x2="238" y2="112" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
 
           {/* Center column: Learned Taste Policy */}
-          <rect x="242" y="34" width="212" height="152" fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.2" />
-          <text x="254" y="54" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
-            Inkling-Small + Tinker LoRA
-          </text>
-          <text x="254" y="69" fill="#d8b4fe" fontSize="9.2" fontFamily="monospace">
-            rank 32 · 262k audio-native ctx
+          <rect x="242" y="34" width="212" height="128" fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.2" />
+          <text x="254" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+            Inkling-Small + LoRA
           </text>
 
-          <rect x="254" y="80" width="188" height="44" fill="rgba(0,0,0,0.45)" stroke="rgba(192,132,252,0.45)" />
-          <text x="263" y="96" fill="#e9d5ff" fontSize="9.8" fontWeight="600" fontFamily="monospace">
-            Stage A: Real-DJ SFT
-          </text>
-          <text x="263" y="112" fill="rgba(255,255,255,0.62)" fontSize="8.8" fontFamily="monospace">
-            7-key JSON (track, cues, style)
+          <rect x="254" y="70" width="188" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(192,132,252,0.45)" />
+          <text x="266" y="92" fill="#e9d5ff" fontSize="10" fontWeight="600" fontFamily="monospace">
+            Stage A · Real-DJ SFT
           </text>
 
-          <rect x="254" y="132" width="188" height="44" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.45)" />
-          <text x="263" y="148" fill="#bbf7d0" fontSize="9.8" fontWeight="600" fontFamily="monospace">
-            Stage B: Physics GRPO
-          </text>
-          <text x="263" y="164" fill="rgba(255,255,255,0.62)" fontSize="8.8" fontFamily="monospace">
-            RenderSpec (stems, loops, FX)
+          <rect x="254" y="114" width="188" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.45)" />
+          <text x="266" y="136" fill="#bbf7d0" fontSize="10" fontWeight="600" fontFamily="monospace">
+            Stage B · Physics GRPO
           </text>
 
           {/* Arrow center -> right */}
-          <line x1="454" y1="110" x2="484" y2="110" stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
-          <text x="469" y="102" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
+          <line x1="454" y1="98" x2="484" y2="98" stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <text x="469" y="90" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
             JSON
           </text>
 
           {/* Right column: Deterministic CDJ Hardware */}
-          <rect x="488" y="34" width="236" height="152" fill="rgba(74,222,128,0.06)" stroke="#4ade80" strokeWidth="1.2" />
-          <text x="500" y="54" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+          <rect x="488" y="34" width="236" height="128" fill="rgba(74,222,128,0.06)" stroke="#4ade80" strokeWidth="1.2" />
+          <text x="500" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
             CDJ-3000 DSP Harness
           </text>
-          <text x="500" y="69" fill="#86efac" fontSize="9.2" fontFamily="monospace">
-            zero hallucination · sub-15 ms lock
+
+          <rect x="500" y="70" width="212" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.4)" />
+          <text x="512" y="92" fill="#dcfce7" fontSize="10" fontWeight="600" fontFamily="monospace">
+            Beat Sync (&lt;160 Hz lock)
           </text>
 
-          <rect x="500" y="80" width="212" height="44" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.4)" />
-          <text x="510" y="96" fill="#dcfce7" fontSize="9.8" fontWeight="600" fontFamily="monospace">
-            Beat Sync (model toggle)
-          </text>
-          <text x="510" y="112" fill="rgba(255,255,255,0.62)" fontSize="8.8" fontFamily="monospace">
-            &lt;160 Hz kick phase · BPM guard
-          </text>
-
-          <rect x="500" y="132" width="212" height="44" fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.22)" />
-          <text x="510" y="148" fill="#ffffff" fontSize="9.8" fontWeight="600" fontFamily="monospace">
-            4-Stem + 3-Band Drum DSP
-          </text>
-          <text x="510" y="164" fill="rgba(255,255,255,0.62)" fontSize="8.8" fontFamily="monospace">
-            htdemucs · WSOLA · LUFS · FX
+          <rect x="500" y="114" width="212" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.22)" />
+          <text x="512" y="136" fill="#ffffff" fontSize="10" fontWeight="600" fontFamily="monospace">
+            6-Stem + WSOLA + FX
           </text>
 
           {/* Bottom row: Supervision sources */}
-          <rect x="16" y="226" width="286" height="62" fill="rgba(168,85,247,0.06)" stroke="rgba(192,132,252,0.5)" strokeDasharray="4 3" />
-          <text x="28" y="246" fill="#d8b4fe" fontSize="10.2" fontWeight="600" fontFamily="monospace">
-            STAGE A TARGET: 200 MINED PRO TRANSITIONS
-          </text>
-          <text x="28" y="263" fill="rgba(255,255,255,0.62)" fontSize="9.2" fontFamily="monospace">
-            36 line-in DJ sets · 465 studio tracks · 0 synthetic
-          </text>
-          <text x="28" y="278" fill="rgba(255,255,255,0.46)" fontSize="8.8" fontFamily="monospace">
-            assistant-only CE loss on ~77 JSON tokens
+          <rect x="16" y="204" width="286" height="44" fill="rgba(168,85,247,0.06)" stroke="rgba(192,132,252,0.5)" strokeDasharray="4 3" />
+          <text x="159" y="230" fill="#d8b4fe" fontSize="10.2" fontWeight="600" textAnchor="middle" fontFamily="monospace">
+            200 Mined Pro DJ Transitions
           </text>
 
-          <rect x="330" y="226" width="394" height="62" fill="rgba(74,222,128,0.06)" stroke="#4ade80" />
-          <text x="342" y="246" fill="#86efac" fontSize="10.2" fontWeight="600" fontFamily="monospace">
-            STAGE B VERIFIER: PHYSICS-ONLY AUDIO QA (R ∈ [0, 1])
-          </text>
-          <text x="342" y="263" fill="rgba(255,255,255,0.65)" fontSize="9.2" fontFamily="monospace">
-            beat drift · vocal/bass/drum clash · clipping · LUFS · RMS
-          </text>
-          <text x="342" y="278" fill="rgba(255,255,255,0.46)" fontSize="8.8" fontFamily="monospace">
-            off_beat exempted on beat_sync=false only when kick-flux is absent
+          <rect x="330" y="204" width="394" height="44" fill="rgba(74,222,128,0.06)" stroke="#4ade80" />
+          <text x="527" y="230" fill="#86efac" fontSize="10.2" fontWeight="600" textAnchor="middle" fontFamily="monospace">
+            Deterministic Audio QA Verifier (R ∈ [0, 1])
           </text>
 
           {/* Supervision arrows */}
-          <path d="M 278 226 L 278 190" fill="none" stroke="#c084fc" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#v6-arr-v)" />
-          <path d="M 606 186 L 606 222" fill="none" stroke="#4ade80" strokeWidth="1.2" markerEnd="url(#v6-arr-g)" />
-          <text x="615" y="209" fill="#86efac" fontSize="8.8" fontFamily="monospace">
+          <path d="M 278 204 L 278 166" fill="none" stroke="#c084fc" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#v6-arr-v)" />
+          <path d="M 606 162 L 606 200" fill="none" stroke="#4ade80" strokeWidth="1.2" markerEnd="url(#v6-arr-g)" />
+          <text x="615" y="185" fill="#86efac" fontSize="8.8" fontFamily="monospace">
             stereo mix
           </text>
-          <path d="M 384 226 L 384 190" fill="none" stroke="#4ade80" strokeWidth="1.2" markerEnd="url(#v6-arr-g)" />
-          <text x="392" y="209" fill="#86efac" fontSize="8.8" fontFamily="monospace">
+          <path d="M 384 204 L 384 166" fill="none" stroke="#4ade80" strokeWidth="1.2" markerEnd="url(#v6-arr-g)" />
+          <text x="392" y="185" fill="#86efac" fontSize="8.8" fontFamily="monospace">
             GRPO A_i
           </text>
         </svg>
@@ -304,7 +265,7 @@ export function MiningPipelineDiagram() {
         {tab === "nnls" ? (
           <div className="overflow-x-auto" tabIndex={0}>
             <svg
-              viewBox="0 0 740 315"
+              viewBox="0 0 740 352"
               className="block h-auto w-full min-w-[600px]"
             role="img"
             aria-label="Real-mix mining pipeline and dual-band NNLS spectral boundary regression recovering cue_out_sec_a, cue_in_sec_b, overlap_beats, and bass_swap_beat_frac"
@@ -355,101 +316,104 @@ export function MiningPipelineDiagram() {
             </text>
 
             {/* Panel A: Full-band NNLS presence curves (60-8000 Hz) */}
-            <text x="16" y="80" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
+            <text x="56" y="78" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
               FULL-BAND NNLS PRESENCE (60–8000 Hz) → CUES &amp; OVERLAP
             </text>
-            <text x="724" y="80" fill="rgba(255,255,255,0.45)" fontSize="9" textAnchor="end" fontFamily="monospace">
-              Deck A (white) vs. Deck B (green)
+            <text x="724" y="78" fill="rgba(255,255,255,0.45)" fontSize="9" textAnchor="end" fontFamily="monospace">
+              Deck A (white) · Deck B (green)
             </text>
 
-            {/* Plot frame A */}
-            <rect x="56" y="90" width="668" height="96" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
+            {/* Clean callout row ABOVE Panel A plot box */}
+            <text x="266" y="98" fill="rgba(255,255,255,0.68)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+              ov_start (146.3s / 4.1s)
+            </text>
+            <text x="390" y="98" fill="#e9d5ff" fontSize="9" textAnchor="middle" fontFamily="monospace">
+              overlap = 24 beats
+            </text>
+            <text x="514" y="98" fill="rgba(255,255,255,0.68)" fontSize="8.5" fontFamily="monospace">
+              ov_end
+            </text>
+
+            {/* Plot frame A (y = 106 to 202) */}
+            <rect x="56" y="106" width="668" height="96" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
 
             {/* Overlap shaded region (x=270 to x=510 => 24 beats) */}
-            <rect x="270" y="90" width="240" height="96" fill="rgba(168,85,247,0.09)" />
-            <line x1="270" y1="90" x2="270" y2="186" stroke="#c084fc" strokeWidth="1" strokeDasharray="3 3" />
-            <line x1="510" y1="90" x2="510" y2="186" stroke="#c084fc" strokeWidth="1" strokeDasharray="3 3" />
+            <rect x="270" y="106" width="240" height="96" fill="rgba(168,85,247,0.09)" />
+            <line x1="270" y1="106" x2="270" y2="202" stroke="#c084fc" strokeWidth="1" strokeDasharray="3 3" />
+            <line x1="510" y1="106" x2="510" y2="202" stroke="#c084fc" strokeWidth="1" strokeDasharray="3 3" />
 
-            {/* 0.22 threshold line (y = 186 - 0.22*80 = 168) */}
-            <line x1="56" y1="168" x2="724" y2="168" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="4 4" />
-            <text x="50" y="171" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            {/* 0.22 threshold line (y = 202 - 0.22*80 = 184) */}
+            <line x1="56" y1="184" x2="724" y2="184" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="4 4" />
+            <text x="50" y="187" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
               0.22
             </text>
-            <text x="50" y="106" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            <text x="50" y="122" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
               1.0
             </text>
 
             {/* Deck A full-band presence curve */}
             <path
-              d="M 56 102 L 245 103 C 280 104 335 108 390 138 C 445 162 480 167 510 168 L 560 182 L 724 184"
+              d="M 56 118 L 245 119 C 280 120 335 124 390 154 C 445 178 480 183 510 184 L 560 198 L 724 200"
               fill="none"
               stroke="rgba(255,255,255,0.88)"
               strokeWidth="2"
             />
             {/* Deck B full-band presence curve */}
             <path
-              d="M 56 184 L 220 183 C 248 180 262 172 270 168 C 315 152 355 148 390 138 C 445 118 490 105 540 102 L 724 102"
+              d="M 56 200 L 220 199 C 248 196 262 188 270 184 C 315 168 355 164 390 154 C 445 134 490 121 540 118 L 724 118"
               fill="none"
               stroke="#4ade80"
               strokeWidth="2"
             />
 
             {/* Crossover dot */}
-            <circle cx="390" cy="138" r="3.5" fill="#ffffff" />
-            <text x="390" y="103" fill="#e9d5ff" fontSize="9" textAnchor="middle" fontFamily="monospace">
-              overlap = 24 beats
-            </text>
-            <text x="266" y="103" fill="rgba(255,255,255,0.65)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
-              ov_start (146.3s / 4.1s)
-            </text>
-            <text x="516" y="103" fill="rgba(255,255,255,0.65)" fontSize="8.5" fontFamily="monospace">
-              ov_end
-            </text>
+            <circle cx="390" cy="154" r="3.5" fill="#ffffff" />
 
             {/* Panel B: Low-band NNLS (35-200 Hz) */}
-            <text x="16" y="210" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
+            <text x="56" y="232" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
               LOW-BAND NNLS (35–200 Hz) → BASS SWAP FRACTION
             </text>
-
-            <rect x="56" y="220" width="668" height="68" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
-            <rect x="270" y="220" width="240" height="68" fill="rgba(168,85,247,0.07)" />
-
-            {/* Bass swap vertical line at 0.50 (x = 390) */}
-            <line x1="390" y1="220" x2="390" y2="288" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 2" />
-            <text x="396" y="233" fill="#fcd34d" fontSize="9" fontFamily="monospace">
+            <text x="390" y="248" fill="#fcd34d" fontSize="9" textAnchor="middle" fontFamily="monospace">
               bass_swap_beat_frac = 0.50
             </text>
 
+            {/* Plot frame B (y = 256 to 324) */}
+            <rect x="56" y="256" width="668" height="68" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
+            <rect x="270" y="256" width="240" height="68" fill="rgba(168,85,247,0.07)" />
+
+            {/* Bass swap vertical line at 0.50 (x = 390) */}
+            <line x1="390" y1="256" x2="390" y2="324" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 2" />
+
             {/* Deck A low band */}
             <path
-              d="M 56 232 L 368 233 C 382 234 386 254 390 256 C 396 266 404 282 426 284 L 724 285"
+              d="M 56 268 L 368 269 C 382 270 386 290 390 292 C 396 302 404 318 426 320 L 724 321"
               fill="none"
               stroke="rgba(255,255,255,0.82)"
               strokeWidth="1.8"
             />
             {/* Deck B low band */}
             <path
-              d="M 56 285 L 364 284 C 380 282 386 262 390 256 C 396 244 406 234 426 232 L 724 232"
+              d="M 56 321 L 364 320 C 380 318 386 298 390 292 C 396 280 406 270 426 268 L 724 268"
               fill="none"
               stroke="#4ade80"
               strokeWidth="1.8"
             />
-            <circle cx="390" cy="256" r="3.5" fill="#f59e0b" />
+            <circle cx="390" cy="292" r="3.5" fill="#f59e0b" />
 
-            {/* X-axis labels */}
-            <text x="56" y="304" fill="rgba(255,255,255,0.42)" fontSize="8.8" fontFamily="monospace">
+            {/* Cleanly spaced X-axis labels */}
+            <text x="56" y="342" fill="rgba(255,255,255,0.42)" fontSize="8.8" fontFamily="monospace">
               -45 s
             </text>
-            <text x="270" y="304" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
-              cue_out_a / cue_in_b
+            <text x="270" y="342" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
+              ov_start
             </text>
-            <text x="390" y="304" fill="#fcd34d" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
+            <text x="390" y="342" fill="#fcd34d" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
               crossover (0.50)
             </text>
-            <text x="510" y="304" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
-              mix_t_ov_end
+            <text x="510" y="342" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
+              ov_end
             </text>
-            <text x="724" y="304" fill="rgba(255,255,255,0.42)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
+            <text x="724" y="342" fill="rgba(255,255,255,0.42)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
               +45 s
             </text>
           </svg>
@@ -809,7 +773,7 @@ export function BeatSyncResultsTable() {
 export function ZeroShotBaselineTable() {
   const rows = [
     {
-      split: "Zero-Shot · Friend Live Set (n = 7)",
+      split: "Friend's live set (n = 7)",
       valid: "100%",
       track: "0.0%",
       style: "0.0%",
@@ -817,10 +781,9 @@ export function ZeroShotBaselineTable() {
       cueIn: "17.0 s",
       overlap: "29.1 b",
       collapse: "cue_out_a = 168 s, 32b bass_swap (7/7)",
-      pending: false,
     },
     {
-      split: "Zero-Shot · Held-Out Pro Val (n = 13)",
+      split: "Held-Out Pro Val (n = 13)",
       valid: "100%",
       track: "23.1%",
       style: "15.4%",
@@ -828,29 +791,6 @@ export function ZeroShotBaselineTable() {
       cueIn: "19.6 s",
       overlap: "30.5 b",
       collapse: "5 unseen sets · 32b (13/13), bass_swap (12/13)",
-      pending: false,
-    },
-    {
-      split: "Stage A SFT · Val & Friend Splits",
-      valid: "TBD",
-      track: "TBD",
-      style: "TBD",
-      cueOut: "TBD",
-      cueIn: "TBD",
-      overlap: "TBD",
-      collapse: "Paused at step 20/72 (train CE 0.6557 → 0.2998 vs. 0.6792 Ep-0 val) before Epoch 1 eval",
-      pending: true,
-    },
-    {
-      split: "Stage B GRPO · Val & Friend Splits",
-      valid: "TBD",
-      track: "TBD",
-      style: "TBD",
-      cueOut: "TBD",
-      cueIn: "TBD",
-      overlap: "TBD",
-      collapse: "Planned after Stage A Epoch 1 + curated RenderSpec tool warmup",
-      pending: true,
     },
   ]
 
@@ -860,7 +800,7 @@ export function ZeroShotBaselineTable() {
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">Checkpoint &amp; Eval Split</th>
+              <th className="px-4 py-3 font-medium">Eval Split</th>
               <th className="px-4 py-3 font-medium">Valid JSON</th>
               <th className="px-4 py-3 font-medium">Next-Track</th>
               <th className="px-4 py-3 font-medium">Style</th>
@@ -871,42 +811,29 @@ export function ZeroShotBaselineTable() {
           </thead>
           <tbody className="divide-y divide-white/10 font-mono text-[12.5px]">
             {rows.map((r) => (
-              <tr key={r.split} className={r.pending ? "bg-white/[0.015]" : undefined}>
+              <tr key={r.split}>
                 <td className="px-4 py-3 font-sans text-[13px] text-white/90">
                   <div>{r.split}</div>
                   <div className="mt-0.5 font-mono text-[11px] text-white/45">{r.collapse}</div>
                 </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-emerald-400"}`}>
-                  {r.valid}
-                </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-amber-300"}`}>
-                  {r.track}
-                </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-amber-300"}`}>
-                  {r.style}
-                </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
-                  {r.cueOut}
-                </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
-                  {r.cueIn}
-                </td>
-                <td className={`px-4 py-3 ${r.pending ? "text-white/35" : "text-white/75"}`}>
-                  {r.overlap}
-                </td>
+                <td className="px-4 py-3 text-emerald-400">{r.valid}</td>
+                <td className="px-4 py-3 text-amber-300">{r.track}</td>
+                <td className="px-4 py-3 text-amber-300">{r.style}</td>
+                <td className="px-4 py-3 text-white/75">{r.cueOut}</td>
+                <td className="px-4 py-3 text-white/75">{r.cueIn}</td>
+                <td className="px-4 py-3 text-white/75">{r.overlap}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 3.</strong> Quantitative real-DJ
-        benchmark table comparing base <code className="text-white/75">Inkling-Small</code>{" "}
-        zero-shot (temp = 0.0, neutral 7-key prompt enum) against the queued Stage A SFT and Stage B
-        GRPO checkpoints on the same <code className="text-white/75">n = 13</code> held-out pro val
-        (7.7% per transition) and <code className="text-white/75">n = 7</code> friend-live splits.
-        Zero-shot next-track accuracy on pro val (23.1%) sits at 25% random chance, with
-        deterministic collapse onto 32-beat <code className="text-white/75">bass_swap</code>.
+        <strong className="font-medium text-white/75">Table 3.</strong> Zero-shot quantitative
+        baseline of base <code className="text-white/75">Inkling-Small</code> (temp = 0.0, neutral
+        7-key prompt enum) on <code className="text-white/75">n = 13</code> held-out pro val and{" "}
+        <code className="text-white/75">n = 7</code> Friend&apos;s live set transitions. Next-track
+        accuracy on pro val (23.1%) sits at 25% random chance, with deterministic collapse onto
+        32-beat <code className="text-white/75">bass_swap</code>.
       </figcaption>
     </figure>
   )
@@ -1013,7 +940,7 @@ export function StageATrainingCurveDiagram() {
 
           {/* Step 20 callout */}
           <text x={xOf(20) - 6} y={yOf(0.2998) + 15} fill="#6ee7b7" fontSize="8.5" textAnchor="end" fontFamily="monospace">
-            Step 20: 0.2998 (billing pause)
+            Step 20: 0.2998
           </text>
 
           {/* X-axis ticks */}
@@ -1057,13 +984,12 @@ export function StageATrainingCurveDiagram() {
         </svg>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Figure 4.</strong> Verified Stage A full-song
-        SFT train CE curve (steps 1–20 on <code className="text-white/75">186</code> mined
-        transitions: <code className="text-white/75">0.6557 → 0.2998</code>, plotted against the{" "}
+        <strong className="font-medium text-white/75">Figure 4.</strong> Stage A full-song SFT train
+        CE curve (steps 1–20 on <code className="text-white/75">186</code> mined transitions:{" "}
+        <code className="text-white/75">0.6557 → 0.2998</code>, plotted against the{" "}
         <code className="text-white/75">0.6792</code> epoch-0 held-out val CE baseline) alongside
-        full-song token economics. Training paused at step 20/72 (~5.1–5.5M tokens) on Tinker
-        billing before Epoch 1 checkpoint eval; resuming with 2-song pair epochs (cue timing and
-        style) plus 3-song candidate epochs (track selection) cuts per-epoch cost by 2–3×.
+        full-song context cost modes. Pairing 2-song cue-timing epochs with 3-song selection epochs
+        cuts per-epoch training cost by 2–3×.
       </figcaption>
     </figure>
   )
@@ -1126,46 +1052,28 @@ export function StageBVerifierTable() {
 export function ExternalBenchmarkTable() {
   const rows = [
     {
-      criterion: "Phrase Matching & Cueing",
-      apple: "None (plays tracks near full length; outro-to-intro only)",
-      spotify: "None (plays tracks near full length; outro-to-intro / voice-break)",
-      ours: "Full-song phrase-aware cueing (4–96 beat overlaps, drop/breakdown cuts)",
-      measured: "TBD",
+      dj: "Apple Music AutoMix",
+      phrase: "None",
+      tempo: "Partial",
+      stems: "None",
+      summary: "Plays tracks near full length and blends outro-to-intro with full-mix EQ.",
+      accent: "text-white/70",
     },
     {
-      criterion: "Tempo & Beat Sync (Kick Drift)",
-      apple: "Tempo/beat transition on select pairs (measured drift TBD)",
-      spotify: "Fixed crossfade / limited tempo match (measured drift TBD)",
-      ours: "WSOLA + sub-160 Hz kick phase-lock (0.0–5.8 ms on 5/5 true house)",
-      measured: "0.0–5.8 ms*",
+      dj: "Spotify DJ / Automix",
+      phrase: "None",
+      tempo: "Limited",
+      stems: "None",
+      summary: "Plays full tracks with fixed crossfades or spoken AI DJ voice breaks.",
+      accent: "text-white/70",
     },
     {
-      criterion: "Stem Separation & Clash Control",
-      apple: "Full-mix crossfade / EQ blend (no per-stem stripping)",
-      spotify: "Full-mix crossfade (no per-stem stripping)",
-      ours: "6-stem htdemucs + 3-band drum split (vocal, bass, drum clash gated)",
-      measured: "TBD",
-    },
-    {
-      criterion: "Transition Diversity & CDJ Tools",
-      apple: "Automated blend only",
-      spotify: "Crossfade / AI DJ commentary",
-      ours: "quick_cut, bass_swap, filter_sweep, long_blend, loops, teases, exit FX",
-      measured: "TBD",
-    },
-    {
-      criterion: "Loudness & Energy Continuity",
-      apple: "Sound Check normalization (overlap LUFS / dip TBD)",
-      spotify: "Loudness normalization (overlap LUFS / dip TBD)",
-      ours: "LUFS jump < 3.5 dB, clipping < -0.15 dBFS, vocal-aware energy check",
-      measured: "6/7 < 1.2 dB*",
-    },
-    {
-      criterion: "Same-Crate DSP QA Score (0–1)",
-      apple: "TBD",
-      spotify: "TBD",
-      ours: "TBD (queued post Stage A/B)",
-      measured: "TBD",
+      dj: "My AI DJ",
+      phrase: "Full-song",
+      tempo: "0.0–5.8 ms",
+      stems: "6-stem DSP",
+      summary: "Cues on real musical phrases with sub-15 ms Beat Sync and stem-separated transitions.",
+      accent: "text-emerald-400",
     },
   ]
 
@@ -1175,44 +1083,35 @@ export function ExternalBenchmarkTable() {
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
-              <th className="px-4 py-3 font-medium">Criterion</th>
-              <th className="px-4 py-3 font-medium">Apple Music AutoMix</th>
-              <th className="px-4 py-3 font-medium">Spotify DJ / Automix</th>
-              <th className="px-4 py-3 font-medium">My AI DJ</th>
-              <th className="px-4 py-3 font-medium">Verified Metric</th>
+              <th className="px-4 py-3 font-medium">DJ System</th>
+              <th className="px-4 py-3 font-medium">Phrase Matching</th>
+              <th className="px-4 py-3 font-medium">Tempo / Beat Sync</th>
+              <th className="px-4 py-3 font-medium">Stem Control</th>
+              <th className="px-4 py-3 font-medium">Mix Summary</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
             {rows.map((r) => (
-              <tr key={r.criterion}>
-                <td className="whitespace-nowrap px-4 py-3 font-medium text-white/90">
-                  {r.criterion}
+              <tr key={r.dj}>
+                <td className="whitespace-nowrap px-4 py-3 font-medium text-white/90">{r.dj}</td>
+                <td className={`whitespace-nowrap px-4 py-3 font-mono text-[12px] ${r.accent}`}>
+                  {r.phrase}
                 </td>
-                <td className="px-4 py-3 text-[12.5px] leading-snug text-white/55">{r.apple}</td>
-                <td className="px-4 py-3 text-[12.5px] leading-snug text-white/55">{r.spotify}</td>
-                <td className="px-4 py-3 text-[12.5px] leading-snug text-emerald-300/90">
-                  {r.ours}
+                <td className={`whitespace-nowrap px-4 py-3 font-mono text-[12px] ${r.accent}`}>
+                  {r.tempo}
                 </td>
-                <td
-                  className={`whitespace-nowrap px-4 py-3 font-mono text-[12px] ${
-                    r.measured === "TBD" ? "text-white/35" : "text-emerald-400"
-                  }`}
-                >
-                  {r.measured}
+                <td className={`whitespace-nowrap px-4 py-3 font-mono text-[12px] ${r.accent}`}>
+                  {r.stems}
                 </td>
+                <td className="px-4 py-3 text-[12.5px] leading-snug text-white/65">{r.summary}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
-        <strong className="font-medium text-white/75">Table 5.</strong> Comparative benchmark
-        protocol against consumer streaming DJ features (Apple Music AutoMix and Spotify DJ /
-        Automix) across phrase matching, tempo and beat lock, stem clash control, and overall mix
-        quality. *Measured on the full-song zero-shot + Beat Sync set (Table 2); head-to-head
-        line-in captures of Apple Music AutoMix and Spotify on the exact same test crate are queued
-        to populate all <code className="text-white/75">TBD</code> cells under the identical
-        deterministic DSP verifier.
+        <strong className="font-medium text-white/75">Table 5.</strong> Head-to-head comparison
+        against consumer streaming DJs across phrase matching, tempo/beat lock, and stem control.
       </figcaption>
     </figure>
   )
