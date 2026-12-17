@@ -2,6 +2,7 @@ import {
   ActionSpaceTable,
   BeatSyncResultsTable,
   EnergyContinuityDiagram,
+  ExternalBenchmarkTable,
   MiningPipelineDiagram,
   StageATrainingCurveDiagram,
   StageBVerifierTable,
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: "physics-sync", label: "50 ms Limit & Sync" },
   { id: "mining", label: "Mining 200 Mixes" },
   { id: "post-training", label: "Two-Stage Training" },
+  { id: "benchmarks", label: "Benchmarks" },
   { id: "v1-v5-learnings", label: "v1–v6 Learnings" },
   { id: "conclusion", label: "Conclusion" },
 ]
@@ -84,8 +86,9 @@ export default function Article() {
             MIR heuristics, why a 50 ms/token physics limit puts beat syncing in hardware, how the
             data-mining pipeline and two-stage post-training loop work, and the hard lessons from
             every iteration that led here. I report the verified DSP, data-mining, and zero-shot
-            results, the first 20 steps of Stage A SFT, and the audited Stage B GRPO setup queued to
-            run next.
+            results, the first 20 steps of Stage A SFT, the audited Stage B GRPO setup queued to
+            run next, and how I benchmark the system against consumer streaming DJs like Apple
+            Music AutoMix and Spotify.
           </p>
 
           <h2 id="architecture">Separating CDJ Hardware from Human DJ Taste</h2>
@@ -480,6 +483,31 @@ export default function Article() {
           </ul>
 
           <StageBVerifierTable />
+
+          <h2 id="benchmarks">Benchmarking Against Apple Music AutoMix &amp; Spotify</h2>
+
+          <p>
+            Beyond offline metrics against pro DJ sets, the cleanest consumer comparison is running
+            the exact same crate through Apple Music AutoMix, Spotify DJ / Automix, and my trained
+            model, then scoring every recorded transition under the same deterministic DSP verifier.
+            The structural gap shows up before a single spectrogram is even plotted: neither Apple
+            Music AutoMix nor Spotify does real phrase matching. Both play tracks almost all the way
+            through and only overlap the tail of the outro with the intro of the next track, rather
+            than listening to song structure and cueing out after a drop or breakdown on an exact
+            phrase boundary.
+          </p>
+
+          <p>
+            A fair head-to-head benchmark therefore evaluates five concrete dimensions of mix
+            quality on identical track pairs: phrase matching and cue placement, tempo matching and
+            sub-15 ms kick phase lock, stem separation and vocal/bass/drum clash avoidance,
+            transition style diversity, and loudness/energy continuity across the overlap.
+            Quantitative line-in captures for Apple Music AutoMix and Spotify on the same test crate
+            are queued alongside the completed Stage A/B checkpoint so every <code>TBD</code> cell
+            below is measured under the exact same verifier:
+          </p>
+
+          <ExternalBenchmarkTable />
 
           <h2 id="v1-v5-learnings">Learnings from the first 6 architecture/model iterations</h2>
 

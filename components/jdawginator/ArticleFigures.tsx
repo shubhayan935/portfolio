@@ -1122,3 +1122,98 @@ export function StageBVerifierTable() {
     </figure>
   )
 }
+
+export function ExternalBenchmarkTable() {
+  const rows = [
+    {
+      criterion: "Phrase Matching & Cueing",
+      apple: "None (plays tracks near full length; outro-to-intro only)",
+      spotify: "None (plays tracks near full length; outro-to-intro / voice-break)",
+      ours: "Full-song phrase-aware cueing (4–96 beat overlaps, drop/breakdown cuts)",
+      measured: "TBD",
+    },
+    {
+      criterion: "Tempo & Beat Sync (Kick Drift)",
+      apple: "Tempo/beat transition on select pairs (measured drift TBD)",
+      spotify: "Fixed crossfade / limited tempo match (measured drift TBD)",
+      ours: "WSOLA + sub-160 Hz kick phase-lock (0.0–5.8 ms on 5/5 true house)",
+      measured: "0.0–5.8 ms*",
+    },
+    {
+      criterion: "Stem Separation & Clash Control",
+      apple: "Full-mix crossfade / EQ blend (no per-stem stripping)",
+      spotify: "Full-mix crossfade (no per-stem stripping)",
+      ours: "6-stem htdemucs + 3-band drum split (vocal, bass, drum clash gated)",
+      measured: "TBD",
+    },
+    {
+      criterion: "Transition Diversity & CDJ Tools",
+      apple: "Automated blend only",
+      spotify: "Crossfade / AI DJ commentary",
+      ours: "quick_cut, bass_swap, filter_sweep, long_blend, loops, teases, exit FX",
+      measured: "TBD",
+    },
+    {
+      criterion: "Loudness & Energy Continuity",
+      apple: "Sound Check normalization (overlap LUFS / dip TBD)",
+      spotify: "Loudness normalization (overlap LUFS / dip TBD)",
+      ours: "LUFS jump < 3.5 dB, clipping < -0.15 dBFS, vocal-aware energy check",
+      measured: "6/7 < 1.2 dB*",
+    },
+    {
+      criterion: "Same-Crate DSP QA Score (0–1)",
+      apple: "TBD",
+      spotify: "TBD",
+      ours: "TBD (queued post Stage A/B)",
+      measured: "TBD",
+    },
+  ]
+
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-white/15 bg-black/40" tabIndex={0}>
+        <table className="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-white/15 bg-white/[0.03] text-[11px] uppercase tracking-[0.12em] text-white/55">
+              <th className="px-4 py-3 font-medium">Criterion</th>
+              <th className="px-4 py-3 font-medium">Apple Music AutoMix</th>
+              <th className="px-4 py-3 font-medium">Spotify DJ / Automix</th>
+              <th className="px-4 py-3 font-medium">My AI DJ</th>
+              <th className="px-4 py-3 font-medium">Verified Metric</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {rows.map((r) => (
+              <tr key={r.criterion}>
+                <td className="whitespace-nowrap px-4 py-3 font-medium text-white/90">
+                  {r.criterion}
+                </td>
+                <td className="px-4 py-3 text-[12.5px] leading-snug text-white/55">{r.apple}</td>
+                <td className="px-4 py-3 text-[12.5px] leading-snug text-white/55">{r.spotify}</td>
+                <td className="px-4 py-3 text-[12.5px] leading-snug text-emerald-300/90">
+                  {r.ours}
+                </td>
+                <td
+                  className={`whitespace-nowrap px-4 py-3 font-mono text-[12px] ${
+                    r.measured === "TBD" ? "text-white/35" : "text-emerald-400"
+                  }`}
+                >
+                  {r.measured}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-white/50">
+        <strong className="font-medium text-white/75">Table 5.</strong> Comparative benchmark
+        protocol against consumer streaming DJ features (Apple Music AutoMix and Spotify DJ /
+        Automix) across phrase matching, tempo and beat lock, stem clash control, and overall mix
+        quality. *Measured on the full-song zero-shot + Beat Sync set (Table 2); head-to-head
+        line-in captures of Apple Music AutoMix and Spotify on the exact same test crate are queued
+        to populate all <code className="text-white/75">TBD</code> cells under the identical
+        deterministic DSP verifier.
+      </figcaption>
+    </figure>
+  )
+}
