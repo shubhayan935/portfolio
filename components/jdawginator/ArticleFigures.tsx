@@ -838,7 +838,7 @@ export function ZeroShotBaselineTable() {
       cueOut: "TBD",
       cueIn: "TBD",
       overlap: "TBD",
-      collapse: "Paused at step 20/72 (CE 0.6792 → 0.2998) before Epoch 1 eval",
+      collapse: "Paused at step 20/72 (train CE 0.6557 → 0.2998 vs. 0.6792 Ep-0 val) before Epoch 1 eval",
       pending: true,
     },
     {
@@ -1078,7 +1078,7 @@ export function StageBVerifierTable() {
     { check: "bass_clash", threshold: "low_band_excess_db > 1.6 dB", penalty: "-0.20", note: "Catches doubled sub-250 Hz low end without a clean bass swap." },
     { check: "sudden_jump", threshold: "max_step_rms_db > 4.5 dB", penalty: "-0.20", note: "Flags jarring 0.5 s energy spikes." },
     { check: "excessive_stretch", threshold: "tempo_stretch_pct > 8.0%", penalty: "-0.20", note: "Limits WSOLA time-stretching artifacts." },
-    { check: "harmonic / dual_drum", threshold: "deterministic chroma-dissonance & dual-drum onset checks", penalty: "-0.20 ea", note: "Catches dissonant harmony overlap or unstripped dual drums." },
+    { check: "harmonic / dual_drum", threshold: "chroma dissonance / dual-drum onset", penalty: "-0.20 ea", note: "Deterministic checks catching dissonant harmony overlap or unstripped dual drums." },
     { check: "drum_clash", threshold: "drum_clash_ratio > 1.38x", penalty: "-0.15", note: "Onset-flux clash across mid/high percussion bands." },
     { check: "energy_dip", threshold: "mid_transition_dip_db > 5.5 dB", penalty: "-0.15", note: "Bypassed on quick_cut / dip_to_breakdown; vocal-aware upgrade planned." },
     { check: "phrase / Camelot", threshold: "off-phrase or Camelot dist > 2", penalty: "-0.10 ea", note: "Soft phrase-alignment and harmonic compatibility penalty (0.02/step above 2)." },

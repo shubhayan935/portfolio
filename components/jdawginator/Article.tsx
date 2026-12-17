@@ -150,7 +150,7 @@ export default function Article() {
             >
               <code>DmelChunk</code>
             </a>{" "}
-            spans, and trained it directly on real human DJ transitions.
+            spans, and train it directly on real human DJ transitions.
           </p>
 
           <p>
