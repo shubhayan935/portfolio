@@ -5,18 +5,6 @@ export const metadata: Metadata = {
   title: "Post-Training an AI DJ · Shubhayan Srivastava",
   description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness.",
   authors: [{ name: "Shubhayan Srivastava", url: "https://www.shubhayan.dev" }],
-  keywords: [
-    "Post-training",
-    "AI DJ",
-    "RLVR",
-    "GRPO",
-    "LoRA SFT",
-    "Inkling-Small",
-    "Tinker",
-    "CDJ-3000 DSP harness",
-    "multimodal audio modeling",
-    "Shubhayan Srivastava",
-  ],
   alternates: {
     canonical: "/writing/posttraining-an-ai-dj",
   },
@@ -31,7 +19,7 @@ export const metadata: Metadata = {
     siteName: "Shubhayan Srivastava",
     type: "article",
     publishedTime: "2026-12-18",
-    authors: ["Shubhayan Srivastava"],
+    authors: ["https://www.shubhayan.dev"],
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
   twitter: {
@@ -64,16 +52,6 @@ const articleJsonLd = {
     name: "Shubhayan Srivastava",
     url: "https://www.shubhayan.dev",
   },
-  keywords: [
-    "post-training",
-    "reinforcement learning",
-    "RLVR",
-    "GRPO",
-    "LoRA SFT",
-    "multimodal audio modeling",
-    "deterministic DSP harness",
-    "reward design",
-  ],
 }
 
 export default function Page() {
