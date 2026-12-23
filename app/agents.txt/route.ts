@@ -7,6 +7,8 @@ import {
   getExperienceDescriptionMarkdown,
 } from "@/lib/data"
 
+const BASE_URL = "https://www.shubhayan.dev"
+
 export function GET() {
   const bio = getBioMarkdown()
   const lines = [
@@ -14,7 +16,8 @@ export function GET() {
     "# Standard: https://agents-txt.com",
     "#",
     `# ${siteConfig.name} — Personal Portfolio`,
-    "# Website: https://shubhayan.dev",
+    `# Website: ${BASE_URL}`,
+    `# Full LLM Context: ${BASE_URL}/llms-full.txt`,
     `# Contact: ${siteConfig.email}`,
     `# GitHub: ${siteConfig.socials.github}`,
     `# LinkedIn: ${siteConfig.socials.linkedin}`,
@@ -22,6 +25,11 @@ export function GET() {
     "",
     "# === About ===",
     ...bio.map((line) => `# ${line}`),
+    "",
+    "# === Post-Training & AI Research ===",
+    "# Post-Training an AI DJ (18 Dec 2026):",
+    "#   Full-song audio-native LoRA SFT + physics-only GRPO RLVR on thinkingmachines/Inkling-Small (Tinker) with a deterministic CDJ-3000 6-stem DSP harness, dual-band NNLS real-mix data mining (200 pro transitions), and sub-15 ms Beat Sync.",
+    `#   URL: ${BASE_URL}/writing/posttraining-an-ai-dj`,
     "",
     "# === Experience ===",
     ...experienceData.flatMap((exp) => [
@@ -40,7 +48,7 @@ export function GET() {
     ...writingData.flatMap((writing) => [
       `# ${writing.title} (${writing.date})`,
       `#   ${writing.description}`,
-      `#   URL: ${writing.url.startsWith("/") ? `https://shubhayan.dev${writing.url}` : writing.url}`,
+      `#   URL: ${writing.url.startsWith("/") ? `${BASE_URL}${writing.url}` : writing.url}`,
       "#",
     ]),
     "",

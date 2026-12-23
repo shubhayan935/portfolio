@@ -43,18 +43,42 @@ const instrumentSans = Instrument_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.shubhayan.dev"),
   title: "Shubhayan Srivastava",
-  description: "Shubhayan Srivastava's personal website",
+  description:
+    "Shubhayan Srivastava — Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
+  authors: [{ name: "Shubhayan Srivastava", url: "https://www.shubhayan.dev" }],
+  creator: "Shubhayan Srivastava",
+  keywords: [
+    "Shubhayan Srivastava",
+    "AI engineer",
+    "post-training",
+    "reinforcement learning",
+    "RLVR",
+    "GRPO",
+    "AI DJ",
+    "autonomous agents",
+    "Ramp",
+    "USC",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "Shubhayan Srivastava",
-    description: "Shubhayan Srivastava's personal website",
-    url: "https://shubhayan.dev",
+    description:
+      "Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
+    url: "https://www.shubhayan.dev",
     siteName: "Shubhayan Srivastava",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Shubhayan Srivastava",
-    description: "Shubhayan Srivastava's personal website",
+    description:
+      "Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
   },
   icons: {
     icon: [
@@ -63,6 +87,39 @@ export const metadata: Metadata = {
     shortcut: "/logo.png",
     apple: "/logo.png",
   },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Shubhayan Srivastava",
+  url: "https://www.shubhayan.dev",
+  email: "mailto:shubhaya@usc.edu",
+  jobTitle: "Software Engineer",
+  worksFor: {
+    "@type": "Organization",
+    name: "Ramp",
+    url: "https://ramp.com",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "University of Southern California",
+  },
+  sameAs: [
+    "https://github.com/shubhayan935",
+    "https://linkedin.com/in/shubhayan-srivastava",
+    "https://x.com/Shubhayan935",
+  ],
+  knowsAbout: [
+    "Post-training",
+    "Reinforcement Learning with Verifiable Rewards (RLVR)",
+    "GRPO",
+    "LoRA Fine-Tuning",
+    "Multimodal Audio Modeling",
+    "Deterministic DSP Harnesses",
+    "Autonomous AI Agents",
+    "Applied AI Engineering",
+  ],
 };
 
 export default function RootLayout({
@@ -74,6 +131,10 @@ export default function RootLayout({
     <html lang="en" className={`${garnett.variable} ${instrumentSans.variable}`}>
       <Analytics />
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <Script
           crossOrigin="anonymous"
           src="//unpkg.com/same-runtime/dist/index.global.js"
