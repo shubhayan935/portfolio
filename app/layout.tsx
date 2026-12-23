@@ -5,6 +5,7 @@ import "./globals.css";
 import ClientBody from "./ClientBody";
 import Script from "next/script";
 import { Analytics } from '@vercel/analytics/next';
+import { siteConfig } from "@/lib/data";
 
 const garnett = localFont({
   src: [
@@ -47,18 +48,6 @@ export const metadata: Metadata = {
     "Shubhayan Srivastava — Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
   authors: [{ name: "Shubhayan Srivastava", url: "https://www.shubhayan.dev" }],
   creator: "Shubhayan Srivastava",
-  keywords: [
-    "Shubhayan Srivastava",
-    "AI engineer",
-    "post-training",
-    "reinforcement learning",
-    "RLVR",
-    "GRPO",
-    "AI DJ",
-    "autonomous agents",
-    "Ramp",
-    "USC",
-  ],
   alternates: {
     canonical: "/",
   },
@@ -101,24 +90,14 @@ const personJsonLd = {
     name: "Ramp",
     url: "https://ramp.com",
   },
-  alumniOf: {
+  affiliation: {
     "@type": "CollegeOrUniversity",
     name: "University of Southern California",
   },
   sameAs: [
-    "https://github.com/shubhayan935",
-    "https://linkedin.com/in/shubhayan-srivastava",
-    "https://x.com/Shubhayan935",
-  ],
-  knowsAbout: [
-    "Post-training",
-    "Reinforcement Learning with Verifiable Rewards (RLVR)",
-    "GRPO",
-    "LoRA Fine-Tuning",
-    "Multimodal Audio Modeling",
-    "Deterministic DSP Harnesses",
-    "Autonomous AI Agents",
-    "Applied AI Engineering",
+    siteConfig.socials.github,
+    siteConfig.socials.linkedin,
+    siteConfig.socials.x,
   ],
 };
 
