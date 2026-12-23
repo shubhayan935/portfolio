@@ -5,6 +5,7 @@ import "./globals.css";
 import ClientBody from "./ClientBody";
 import Script from "next/script";
 import { Analytics } from '@vercel/analytics/next';
+import { siteConfig } from "@/lib/data";
 
 const garnett = localFont({
   src: [
@@ -43,18 +44,30 @@ const instrumentSans = Instrument_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.shubhayan.dev"),
   title: "Shubhayan Srivastava",
-  description: "Shubhayan Srivastava's personal website",
+  description:
+    "Shubhayan Srivastava — Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
+  authors: [{ name: "Shubhayan Srivastava", url: "https://www.shubhayan.dev" }],
+  creator: "Shubhayan Srivastava",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "Shubhayan Srivastava",
-    description: "Shubhayan Srivastava's personal website",
-    url: "https://shubhayan.dev",
+    description:
+      "Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
+    url: "https://www.shubhayan.dev",
     siteName: "Shubhayan Srivastava",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Shubhayan Srivastava",
-    description: "Shubhayan Srivastava's personal website",
+    description:
+      "Engineer at Ramp and CS at USC. Work across applied AI, post-training & RLVR, autonomous agents, product, and design.",
   },
   icons: {
     icon: [
@@ -63,6 +76,29 @@ export const metadata: Metadata = {
     shortcut: "/logo.png",
     apple: "/logo.png",
   },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Shubhayan Srivastava",
+  url: "https://www.shubhayan.dev",
+  email: "mailto:shubhaya@usc.edu",
+  jobTitle: "Software Engineer",
+  worksFor: {
+    "@type": "Organization",
+    name: "Ramp",
+    url: "https://ramp.com",
+  },
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "University of Southern California",
+  },
+  sameAs: [
+    siteConfig.socials.github,
+    siteConfig.socials.linkedin,
+    siteConfig.socials.x,
+  ],
 };
 
 export default function RootLayout({
@@ -74,6 +110,10 @@ export default function RootLayout({
     <html lang="en" className={`${garnett.variable} ${instrumentSans.variable}`}>
       <Analytics />
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <Script
           crossOrigin="anonymous"
           src="//unpkg.com/same-runtime/dist/index.global.js"

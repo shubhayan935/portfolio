@@ -4,6 +4,14 @@ import JdawginatorPage from "@/components/jdawginator/JdawginatorPage"
 export const metadata: Metadata = {
   title: "Post-Training an AI DJ · Shubhayan Srivastava",
   description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness.",
+  authors: [{ name: "Shubhayan Srivastava", url: "https://www.shubhayan.dev" }],
+  alternates: {
+    canonical: "/writing/posttraining-an-ai-dj",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "Shubhayan's AI DJ · Post-Training an AI DJ",
     description: "Post-training an audio-native Inkling model to DJ with RL and a CDJ harness.",
@@ -11,6 +19,7 @@ export const metadata: Metadata = {
     siteName: "Shubhayan Srivastava",
     type: "article",
     publishedTime: "2026-12-18",
+    authors: ["https://www.shubhayan.dev"],
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
   twitter: {
@@ -21,6 +30,38 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "Post-Training an AI DJ",
+  alternativeHeadline: "Shubhayan's AI DJ",
+  description:
+    "Post-training an audio-native Inkling model to DJ with two-stage LoRA SFT and physics-only GRPO RLVR against a deterministic CDJ-3000 DSP harness.",
+  datePublished: "2026-12-18",
+  dateModified: "2026-12-18",
+  url: "https://www.shubhayan.dev/writing/posttraining-an-ai-dj",
+  mainEntityOfPage: "https://www.shubhayan.dev/writing/posttraining-an-ai-dj",
+  image: "https://www.shubhayan.dev/opengraph-image",
+  author: {
+    "@type": "Person",
+    name: "Shubhayan Srivastava",
+    url: "https://www.shubhayan.dev",
+  },
+  publisher: {
+    "@type": "Person",
+    name: "Shubhayan Srivastava",
+    url: "https://www.shubhayan.dev",
+  },
+}
+
 export default function Page() {
-  return <JdawginatorPage />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <JdawginatorPage />
+    </>
+  )
 }
