@@ -16,8 +16,6 @@ export function GET() {
     "",
     `> ${siteConfig.description} Engineer and AI researcher working across post-training (LoRA SFT, GRPO/RLVR), multimodal audio modeling, and autonomous agents.`,
     "",
-    `- Full research & portfolio context: ${BASE_URL}/llms-full.txt`,
-    "",
     "## About",
     ...bio.map((line) => `\n${line}`),
     "",
@@ -29,7 +27,8 @@ export function GET() {
     `- X: ${siteConfig.socials.x}`,
     "",
     "## Post-Training & AI Research",
-    `- [Post-Training an AI DJ](${BASE_URL}/writing/posttraining-an-ai-dj) (18 Dec 2026): Full-song audio-native post-training of thinkingmachines/Inkling-Small on Tinker (Stage A LoRA SFT on 200 dual-band NNLS mined human DJ transitions + Stage B physics-only GRPO RLVR over a deterministic CDJ-3000 6-stem DSP harness with sub-15 ms kick phase-locking Beat Sync and audited reward-hack fixes).`,
+    `- [Post-Training an AI DJ](${BASE_URL}/writing/posttraining-an-ai-dj): (18 Dec 2026) Full-song audio-native post-training of thinkingmachines/Inkling-Small on Tinker (Stage A LoRA SFT on 200 dual-band NNLS mined human DJ transitions + Stage B physics-only GRPO RLVR over a deterministic CDJ-3000 6-stem DSP harness with sub-15 ms kick phase-locking Beat Sync and audited reward-hack fixes).`,
+    `- [Full Research & Portfolio Context](${BASE_URL}/llms-full.txt): Complete biography, projects, and detailed technical summary of Post-Training an AI DJ.`,
     "",
     "## Experience",
     ...experienceData.map(
