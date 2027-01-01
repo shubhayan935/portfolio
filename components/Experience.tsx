@@ -45,7 +45,7 @@ export default function Experience() {
           return (
             <React.Fragment key={experience.id}>
             <motion.div
-              className={`relative p-2 transition-all duration-200 cursor-pointer voxel-row ${
+              className={`relative py-2 transition-all duration-200 cursor-pointer voxel-row ${
                 isOpen 
                   ? 'voxel-row-open' 
                   : 'bg-transparent'
@@ -56,7 +56,7 @@ export default function Experience() {
             >
               
             
-            <AccordionItem value={experience.id} className={`transition-all duration-200 p-2`}>
+            <AccordionItem value={experience.id} className={`transition-all duration-200 py-2`}>
               <AccordionTrigger className="px-0 py-0 hover:no-underline relative z-10 cursor-pointer">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-4">

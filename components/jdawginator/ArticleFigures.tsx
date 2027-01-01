@@ -14,7 +14,7 @@ export function V6ArchitectureDiagram() {
         >
           <defs>
             <marker id="v6-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="color-mix(in srgb, var(--theme-fg) 55%, transparent)" />
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(255,255,255,0.55)" />
             </marker>
             <marker id="v6-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4ade80" />
@@ -25,7 +25,7 @@ export function V6ArchitectureDiagram() {
           </defs>
 
           {/* Column Headers */}
-          <text x="16" y="20" fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
+          <text x="16" y="20" fill="rgba(255,255,255,0.45)" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
             1. INPUTS
           </text>
           <text x="242" y="20" fill="#c084fc" fontSize="9.5" letterSpacing="1.4" fontFamily="monospace">
@@ -36,61 +36,61 @@ export function V6ArchitectureDiagram() {
           </text>
 
           {/* Left column: Inputs */}
-          <rect x="16" y="34" width="194" height="56" fill="color-mix(in srgb, var(--theme-fg) 3%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 22%, transparent)" />
-          <text x="28" y="56" fill="var(--theme-fg)" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+          <rect x="16" y="34" width="194" height="56" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
+          <text x="28" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
             Full-Song Audio
           </text>
-          <text x="28" y="75" fill="color-mix(in srgb, var(--theme-fg) 58%, transparent)" fontSize="9.5" fontFamily="monospace">
+          <text x="28" y="75" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
             Deck A + candidates (~20 tok/s)
           </text>
 
-          <rect x="16" y="106" width="194" height="56" fill="color-mix(in srgb, var(--theme-fg) 3%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 22%, transparent)" />
-          <text x="28" y="128" fill="var(--theme-fg)" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+          <rect x="16" y="106" width="194" height="56" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" />
+          <text x="28" y="128" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
             Rekordbox Metadata
           </text>
-          <text x="28" y="147" fill="color-mix(in srgb, var(--theme-fg) 58%, transparent)" fontSize="9.5" fontFamily="monospace">
+          <text x="28" y="147" fill="rgba(255,255,255,0.58)" fontSize="9.5" fontFamily="monospace">
             BPM · Camelot · beats
           </text>
 
           {/* Arrows left -> center */}
-          <line x1="210" y1="62" x2="238" y2="84" stroke="color-mix(in srgb, var(--theme-fg) 45%, transparent)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
-          <line x1="210" y1="134" x2="238" y2="112" stroke="color-mix(in srgb, var(--theme-fg) 45%, transparent)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <line x1="210" y1="62" x2="238" y2="84" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <line x1="210" y1="134" x2="238" y2="112" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
 
           {/* Center column: Learned Taste Policy */}
           <rect x="242" y="34" width="212" height="128" fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.2" />
-          <text x="254" y="56" fill="var(--theme-fg)" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+          <text x="254" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
             Inkling-Small + LoRA
           </text>
 
-          <rect x="254" y="70" width="188" height="36" fill="color-mix(in srgb, var(--theme-bg) 45%, transparent)" stroke="rgba(192,132,252,0.45)" />
+          <rect x="254" y="70" width="188" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(192,132,252,0.45)" />
           <text x="266" y="92" fill="#e9d5ff" fontSize="10" fontWeight="600" fontFamily="monospace">
             Stage A · Real-DJ SFT
           </text>
 
-          <rect x="254" y="114" width="188" height="36" fill="color-mix(in srgb, var(--theme-bg) 45%, transparent)" stroke="rgba(74,222,128,0.45)" />
+          <rect x="254" y="114" width="188" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.45)" />
           <text x="266" y="136" fill="#bbf7d0" fontSize="10" fontWeight="600" fontFamily="monospace">
             Stage B · Physics GRPO
           </text>
 
           {/* Arrow center -> right */}
-          <line x1="454" y1="98" x2="484" y2="98" stroke="color-mix(in srgb, var(--theme-fg) 55%, transparent)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
-          <text x="469" y="90" fill="color-mix(in srgb, var(--theme-fg) 50%, transparent)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
+          <line x1="454" y1="98" x2="484" y2="98" stroke="rgba(255,255,255,0.55)" strokeWidth="1.2" markerEnd="url(#v6-arr)" />
+          <text x="469" y="90" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
             JSON
           </text>
 
           {/* Right column: Deterministic CDJ Hardware */}
           <rect x="488" y="34" width="236" height="128" fill="rgba(74,222,128,0.06)" stroke="#4ade80" strokeWidth="1.2" />
-          <text x="500" y="56" fill="var(--theme-fg)" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+          <text x="500" y="56" fill="#ffffff" fontSize="11.5" fontWeight="600" fontFamily="system-ui, sans-serif">
             CDJ-3000 DSP Harness
           </text>
 
-          <rect x="500" y="70" width="212" height="36" fill="color-mix(in srgb, var(--theme-bg) 45%, transparent)" stroke="rgba(74,222,128,0.4)" />
+          <rect x="500" y="70" width="212" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(74,222,128,0.4)" />
           <text x="512" y="92" fill="#dcfce7" fontSize="10" fontWeight="600" fontFamily="monospace">
             Beat Sync (&lt;160 Hz lock)
           </text>
 
-          <rect x="500" y="114" width="212" height="36" fill="color-mix(in srgb, var(--theme-bg) 45%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 22%, transparent)" />
-          <text x="512" y="136" fill="var(--theme-fg)" fontSize="10" fontWeight="600" fontFamily="monospace">
+          <rect x="500" y="114" width="212" height="36" fill="rgba(0,0,0,0.45)" stroke="rgba(255,255,255,0.22)" />
+          <text x="512" y="136" fill="#ffffff" fontSize="10" fontWeight="600" fontFamily="monospace">
             6-Stem + WSOLA + FX
           </text>
 
@@ -272,70 +272,70 @@ export function MiningPipelineDiagram() {
           >
             <defs>
               <marker id="mine-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="color-mix(in srgb, var(--theme-fg) 50%, transparent)" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(255,255,255,0.5)" />
               </marker>
             </defs>
 
             {/* Top alignment strip */}
-            <rect x="14" y="8" width="160" height="44" fill="color-mix(in srgb, var(--theme-fg) 3%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 20%, transparent)" />
-            <text x="24" y="26" fill="var(--theme-fg)" fontSize="9.8" fontWeight="600" fontFamily="monospace">
+            <rect x="14" y="8" width="160" height="44" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.2)" />
+            <text x="24" y="26" fill="#ffffff" fontSize="9.8" fontWeight="600" fontFamily="monospace">
               1. Line-in + Studio
             </text>
-            <text x="24" y="42" fill="color-mix(in srgb, var(--theme-fg) 52%, transparent)" fontSize="8.6" fontFamily="monospace">
+            <text x="24" y="42" fill="rgba(255,255,255,0.52)" fontSize="8.6" fontFamily="monospace">
               Archive.org / Mixcloud
             </text>
 
-            <line x1="174" y1="30" x2="194" y2="30" stroke="color-mix(in srgb, var(--theme-fg) 45%, transparent)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
+            <line x1="174" y1="30" x2="194" y2="30" stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
 
-            <rect x="198" y="8" width="170" height="44" fill="color-mix(in srgb, var(--theme-fg) 3%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 20%, transparent)" />
-            <text x="208" y="26" fill="var(--theme-fg)" fontSize="9.8" fontWeight="600" fontFamily="monospace">
+            <rect x="198" y="8" width="170" height="44" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.2)" />
+            <text x="208" y="26" fill="#ffffff" fontSize="9.8" fontWeight="600" fontFamily="monospace">
               2. 48-d Fingerprint
             </text>
-            <text x="208" y="42" fill="color-mix(in srgb, var(--theme-fg) 52%, transparent)" fontSize="8.6" fontFamily="monospace">
+            <text x="208" y="42" fill="rgba(255,255,255,0.52)" fontSize="8.6" fontFamily="monospace">
               24 log-mel + 24 Δ-mel @ 10Hz
             </text>
 
-            <line x1="368" y1="30" x2="388" y2="30" stroke="color-mix(in srgb, var(--theme-fg) 45%, transparent)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
+            <line x1="368" y1="30" x2="388" y2="30" stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
 
-            <rect x="392" y="8" width="166" height="44" fill="color-mix(in srgb, var(--theme-fg) 3%, transparent)" stroke="rgba(192,132,252,0.45)" />
+            <rect x="392" y="8" width="166" height="44" fill="rgba(255,255,255,0.03)" stroke="rgba(192,132,252,0.45)" />
             <text x="402" y="26" fill="#e9d5ff" fontSize="9.8" fontWeight="600" fontFamily="monospace">
               3. FFT + MAD-PSR
             </text>
-            <text x="402" y="42" fill="color-mix(in srgb, var(--theme-fg) 52%, transparent)" fontSize="8.6" fontFamily="monospace">
+            <text x="402" y="42" fill="rgba(255,255,255,0.52)" fontSize="8.6" fontFamily="monospace">
               PSR ≥ 4.8 · chained rate
             </text>
 
-            <line x1="558" y1="30" x2="578" y2="30" stroke="color-mix(in srgb, var(--theme-fg) 45%, transparent)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
+            <line x1="558" y1="30" x2="578" y2="30" stroke="rgba(255,255,255,0.45)" strokeWidth="1.1" markerEnd="url(#mine-arr)" />
 
             <rect x="582" y="8" width="144" height="44" fill="rgba(74,222,128,0.06)" stroke="#4ade80" />
             <text x="592" y="26" fill="#bbf7d0" fontSize="9.8" fontWeight="600" fontFamily="monospace">
               4. Dual-Band NNLS
             </text>
-            <text x="592" y="42" fill="color-mix(in srgb, var(--theme-fg) 55%, transparent)" fontSize="8.6" fontFamily="monospace">
+            <text x="592" y="42" fill="rgba(255,255,255,0.55)" fontSize="8.6" fontFamily="monospace">
               ±45s window · 0.5s blocks
             </text>
 
             {/* Panel A: Full-band NNLS presence curves (60-8000 Hz) */}
-            <text x="56" y="78" fill="color-mix(in srgb, var(--theme-fg) 72%, transparent)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
+            <text x="56" y="78" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
               FULL-BAND NNLS PRESENCE (60–8000 Hz) → CUES &amp; OVERLAP
             </text>
-            <text x="724" y="78" fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)" fontSize="9" textAnchor="end" fontFamily="monospace">
+            <text x="724" y="78" fill="rgba(255,255,255,0.45)" fontSize="9" textAnchor="end" fontFamily="monospace">
               Deck A (white) · Deck B (green)
             </text>
 
             {/* Clean callout row ABOVE Panel A plot box */}
-            <text x="266" y="98" fill="color-mix(in srgb, var(--theme-fg) 68%, transparent)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            <text x="266" y="98" fill="rgba(255,255,255,0.68)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
               ov_start (146.3s / 4.1s)
             </text>
             <text x="390" y="98" fill="#e9d5ff" fontSize="9" textAnchor="middle" fontFamily="monospace">
               overlap = 24 beats
             </text>
-            <text x="514" y="98" fill="color-mix(in srgb, var(--theme-fg) 68%, transparent)" fontSize="8.5" fontFamily="monospace">
+            <text x="514" y="98" fill="rgba(255,255,255,0.68)" fontSize="8.5" fontFamily="monospace">
               ov_end
             </text>
 
             {/* Plot frame A (y = 106 to 202) */}
-            <rect x="56" y="106" width="668" height="96" fill="color-mix(in srgb, var(--theme-fg) 2%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 12%, transparent)" />
+            <rect x="56" y="106" width="668" height="96" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
 
             {/* Overlap shaded region (x=270 to x=510 => 24 beats) */}
             <rect x="270" y="106" width="240" height="96" fill="rgba(168,85,247,0.09)" />
@@ -343,11 +343,11 @@ export function MiningPipelineDiagram() {
             <line x1="510" y1="106" x2="510" y2="202" stroke="#c084fc" strokeWidth="1" strokeDasharray="3 3" />
 
             {/* 0.22 threshold line (y = 202 - 0.22*80 = 184) */}
-            <line x1="56" y1="184" x2="724" y2="184" stroke="color-mix(in srgb, var(--theme-fg) 28%, transparent)" strokeWidth="1" strokeDasharray="4 4" />
-            <text x="50" y="187" fill="color-mix(in srgb, var(--theme-fg) 50%, transparent)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            <line x1="56" y1="184" x2="724" y2="184" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="4 4" />
+            <text x="50" y="187" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
               0.22
             </text>
-            <text x="50" y="122" fill="color-mix(in srgb, var(--theme-fg) 50%, transparent)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+            <text x="50" y="122" fill="rgba(255,255,255,0.5)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
               1.0
             </text>
 
@@ -355,7 +355,7 @@ export function MiningPipelineDiagram() {
             <path
               d="M 56 118 L 245 119 C 280 120 335 124 390 154 C 445 178 480 183 510 184 L 560 198 L 724 200"
               fill="none"
-              stroke="color-mix(in srgb, var(--theme-fg) 88%, transparent)"
+              stroke="rgba(255,255,255,0.88)"
               strokeWidth="2"
             />
             {/* Deck B full-band presence curve */}
@@ -367,10 +367,10 @@ export function MiningPipelineDiagram() {
             />
 
             {/* Crossover dot */}
-            <circle cx="390" cy="154" r="3.5" fill="var(--theme-fg)" />
+            <circle cx="390" cy="154" r="3.5" fill="#ffffff" />
 
             {/* Panel B: Low-band NNLS (35-200 Hz) */}
-            <text x="56" y="232" fill="color-mix(in srgb, var(--theme-fg) 72%, transparent)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
+            <text x="56" y="232" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace" letterSpacing="1.2">
               LOW-BAND NNLS (35–200 Hz) → BASS SWAP FRACTION
             </text>
             <text x="390" y="248" fill="#fcd34d" fontSize="9" textAnchor="middle" fontFamily="monospace">
@@ -378,7 +378,7 @@ export function MiningPipelineDiagram() {
             </text>
 
             {/* Plot frame B (y = 256 to 324) */}
-            <rect x="56" y="256" width="668" height="68" fill="color-mix(in srgb, var(--theme-fg) 2%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 12%, transparent)" />
+            <rect x="56" y="256" width="668" height="68" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
             <rect x="270" y="256" width="240" height="68" fill="rgba(168,85,247,0.07)" />
 
             {/* Bass swap vertical line at 0.50 (x = 390) */}
@@ -388,7 +388,7 @@ export function MiningPipelineDiagram() {
             <path
               d="M 56 268 L 368 269 C 382 270 386 290 390 292 C 396 302 404 318 426 320 L 724 321"
               fill="none"
-              stroke="color-mix(in srgb, var(--theme-fg) 82%, transparent)"
+              stroke="rgba(255,255,255,0.82)"
               strokeWidth="1.8"
             />
             {/* Deck B low band */}
@@ -401,7 +401,7 @@ export function MiningPipelineDiagram() {
             <circle cx="390" cy="292" r="3.5" fill="#f59e0b" />
 
             {/* Cleanly spaced X-axis labels */}
-            <text x="56" y="342" fill="color-mix(in srgb, var(--theme-fg) 42%, transparent)" fontSize="8.8" fontFamily="monospace">
+            <text x="56" y="342" fill="rgba(255,255,255,0.42)" fontSize="8.8" fontFamily="monospace">
               -45 s
             </text>
             <text x="270" y="342" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
@@ -413,7 +413,7 @@ export function MiningPipelineDiagram() {
             <text x="510" y="342" fill="#c084fc" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
               ov_end
             </text>
-            <text x="724" y="342" fill="color-mix(in srgb, var(--theme-fg) 42%, transparent)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
+            <text x="724" y="342" fill="rgba(255,255,255,0.42)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
               +45 s
             </text>
           </svg>
@@ -592,7 +592,7 @@ export function EnergyContinuityDiagram() {
                 <text
                   x={left}
                   y={y0 - 6}
-                  fill={p.highlight ? "#fcd34d" : "color-mix(in srgb, var(--theme-fg) 85%, transparent)"}
+                  fill={p.highlight ? "#fcd34d" : "rgba(255,255,255,0.85)"}
                   fontSize="9.8"
                   fontWeight="600"
                   fontFamily="monospace"
@@ -602,7 +602,7 @@ export function EnergyContinuityDiagram() {
                 <text
                   x={right}
                   y={y0 - 6}
-                  fill="color-mix(in srgb, var(--theme-fg) 48%, transparent)"
+                  fill="rgba(255,255,255,0.48)"
                   fontSize="8.8"
                   textAnchor="end"
                   fontFamily="monospace"
@@ -615,8 +615,8 @@ export function EnergyContinuityDiagram() {
                   y={y0}
                   width={plotW}
                   height={panelH}
-                  fill="color-mix(in srgb, var(--theme-fg) 2%, transparent)"
-                  stroke={p.highlight ? "rgba(251,191,36,0.35)" : "color-mix(in srgb, var(--theme-fg) 12%, transparent)"}
+                  fill="rgba(255,255,255,0.02)"
+                  stroke={p.highlight ? "rgba(251,191,36,0.35)" : "rgba(255,255,255,0.12)"}
                 />
 
                 {/* Overlap window 0..15s */}
@@ -627,11 +627,11 @@ export function EnergyContinuityDiagram() {
                   const gy = yOf(db, y0)
                   return (
                     <g key={db}>
-                      <line x1={left} y1={gy} x2={right} y2={gy} stroke="color-mix(in srgb, var(--theme-fg) 5%, transparent)" />
+                      <line x1={left} y1={gy} x2={right} y2={gy} stroke="rgba(255,255,255,0.05)" />
                       <text
                         x={left - 6}
                         y={gy + 3}
-                        fill="color-mix(in srgb, var(--theme-fg) 38%, transparent)"
+                        fill="rgba(255,255,255,0.38)"
                         fontSize="8"
                         textAnchor="end"
                         fontFamily="monospace"
@@ -684,7 +684,7 @@ export function EnergyContinuityDiagram() {
               key={s}
               x={xOf(s)}
               y={totalH - 6}
-              fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)"
+              fill="rgba(255,255,255,0.45)"
               fontSize="8.8"
               textAnchor="middle"
               fontFamily="monospace"
@@ -695,7 +695,7 @@ export function EnergyContinuityDiagram() {
           <text
             x={(left + right) / 2}
             y={14}
-            fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)"
+            fill="rgba(255,255,255,0.45)"
             fontSize="9"
             textAnchor="middle"
             fontFamily="monospace"
@@ -838,20 +838,20 @@ export function StageATrainingCurveDiagram() {
           aria-label="Stage A full-song SFT train cross-entropy loss curve dropping from 0.6557 at step 1 to 0.2998 at step 20 against a 0.6792 epoch-0 validation baseline alongside token economics comparison for 5-song, 3-song, and 2-song context modes"
         >
           {/* Left panel title */}
-          <text x={left} y="18" fill="color-mix(in srgb, var(--theme-fg) 72%, transparent)" fontSize="9.5" fontFamily="monospace">
+          <text x={left} y="18" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace">
             ASSISTANT-ONLY TRAIN CE (LORA RANK 32, BS 8, ~5.1–5.5M TOK)
           </text>
 
           {/* Plot box */}
-          <rect x={left} y={top} width={plotW} height={plotH} fill="color-mix(in srgb, var(--theme-fg) 2%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 12%, transparent)" />
+          <rect x={left} y={top} width={plotW} height={plotH} fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" />
 
           {/* Horizontal gridlines */}
           {[0.8, 0.6, 0.4, 0.2].map((v) => {
             const gy = yOf(v)
             return (
               <g key={v}>
-                <line x1={left} y1={gy} x2={right} y2={gy} stroke="color-mix(in srgb, var(--theme-fg) 6%, transparent)" />
-                <text x={left - 8} y={gy + 3} fill="color-mix(in srgb, var(--theme-fg) 42%, transparent)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
+                <line x1={left} y1={gy} x2={right} y2={gy} stroke="rgba(255,255,255,0.06)" />
+                <text x={left - 8} y={gy + 3} fill="rgba(255,255,255,0.42)" fontSize="8.5" textAnchor="end" fontFamily="monospace">
                   {v.toFixed(1)}
                 </text>
               </g>
@@ -895,19 +895,19 @@ export function StageATrainingCurveDiagram() {
 
           {/* X-axis ticks */}
           {[1, 5, 10, 15, 20].map((s) => (
-            <text key={s} x={xOf(s)} y={bottom + 14} fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
+            <text key={s} x={xOf(s)} y={bottom + 14} fill="rgba(255,255,255,0.45)" fontSize="8.5" textAnchor="middle" fontFamily="monospace">
               {s}
             </text>
           ))}
-          <text x={(left + right) / 2} y={bottom + 28} fill="color-mix(in srgb, var(--theme-fg) 45%, transparent)" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
+          <text x={(left + right) / 2} y={bottom + 28} fill="rgba(255,255,255,0.45)" fontSize="8.8" textAnchor="middle" fontFamily="monospace">
             Gradient Step (5 full songs / example · ~255k tok/step)
           </text>
 
           {/* Vertical divider */}
-          <line x1="454" y1="20" x2="454" y2="216" stroke="color-mix(in srgb, var(--theme-fg) 10%, transparent)" />
+          <line x1="454" y1="20" x2="454" y2="216" stroke="rgba(255,255,255,0.1)" />
 
           {/* Right panel: Token economics */}
-          <text x="472" y="18" fill="color-mix(in srgb, var(--theme-fg) 72%, transparent)" fontSize="9.5" fontFamily="monospace">
+          <text x="472" y="18" fill="rgba(255,255,255,0.72)" fontSize="9.5" fontFamily="monospace">
             FULL-SONG CONTEXT MODES
           </text>
 
@@ -917,15 +917,15 @@ export function StageATrainingCurveDiagram() {
             const barW = (b.pct / 100) * maxBarW
             return (
               <g key={b.label}>
-                <text x="472" y={by} fill="color-mix(in srgb, var(--theme-fg) 88%, transparent)" fontSize="9.8" fontWeight="600" fontFamily="monospace">
+                <text x="472" y={by} fill="rgba(255,255,255,0.88)" fontSize="9.8" fontWeight="600" fontFamily="monospace">
                   {b.label}
                 </text>
-                <text x="720" y={by} fill="color-mix(in srgb, var(--theme-fg) 52%, transparent)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
+                <text x="720" y={by} fill="rgba(255,255,255,0.52)" fontSize="8.8" textAnchor="end" fontFamily="monospace">
                   {b.cost}
                 </text>
-                <rect x="472" y={by + 7} width={maxBarW} height="12" fill="color-mix(in srgb, var(--theme-fg) 5%, transparent)" stroke="color-mix(in srgb, var(--theme-fg) 10%, transparent)" />
+                <rect x="472" y={by + 7} width={maxBarW} height="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.10)" />
                 <rect x="472" y={by + 7} width={barW} height="12" fill={b.color} fillOpacity="0.65" />
-                <text x="472" y={by + 31} fill="color-mix(in srgb, var(--theme-fg) 50%, transparent)" fontSize="8.4" fontFamily="monospace">
+                <text x="472" y={by + 31} fill="rgba(255,255,255,0.5)" fontSize="8.4" fontFamily="monospace">
                   {b.tok} · {b.note}
                 </text>
               </g>
