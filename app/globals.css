@@ -400,6 +400,27 @@ html.light .jd-nav {
 }
 
 
+
+/* Light-mode contrast for article accents and diagrams */
+html.light .text-purple-300 { color: #7e22ce !important; }
+html.light .text-emerald-300 { color: #047857 !important; }
+html.light .text-emerald-300\/90 { color: rgb(4 120 87 / 0.9) !important; }
+html.light .text-emerald-400 { color: #047857 !important; }
+html.light .text-amber-300 { color: #b45309 !important; }
+
+html.light .jd-prose svg :is([fill="#e9d5ff"], [fill="#d8b4fe"], [fill="#c084fc"], [fill="#a78bfa"]) { fill: #7e22ce; }
+html.light .jd-prose svg :is([stroke="#e9d5ff"], [stroke="#d8b4fe"], [stroke="#c084fc"], [stroke="#a78bfa"]) { stroke: #7e22ce; }
+html.light .jd-prose svg :is([fill="#bbf7d0"], [fill="#dcfce7"], [fill="#86efac"], [fill="#4ade80"]) { fill: #15803d; }
+html.light .jd-prose svg :is([stroke="#bbf7d0"], [stroke="#dcfce7"], [stroke="#86efac"], [stroke="#4ade80"]) { stroke: #15803d; }
+html.light .jd-prose svg :is([fill="#34d399"], [fill="#6ee7b7"]) { fill: #047857; }
+html.light .jd-prose svg :is([stroke="#34d399"], [stroke="#6ee7b7"]) { stroke: #047857; }
+html.light .jd-prose svg :is([fill="#fcd34d"], [fill="#fbbf24"], [fill="#f59e0b"]) { fill: #b45309; }
+html.light .jd-prose svg :is([stroke="#fcd34d"], [stroke="#fbbf24"], [stroke="#f59e0b"]) { stroke: #b45309; }
+html.light .jd-prose svg [fill="#38bdf8"] { fill: #0369a1; }
+html.light .jd-prose svg [stroke="#38bdf8"] { stroke: #0369a1; }
+html.light .jd-prose svg [fill="#fb7185"] { fill: #be123c; }
+html.light .jd-prose svg [stroke="#fb7185"] { stroke: #be123c; }
+
 /* Important monochrome utilities shared by every page */
 .\!text-white\/55 {
   color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important;
