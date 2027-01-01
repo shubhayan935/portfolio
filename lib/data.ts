@@ -40,8 +40,7 @@ export const siteConfig = {
   },
   bio: [
     [
-      "Hi, I'm Shubhayan, ",
-      { text: "studying CS at USC", href: "https://www.cs.usc.edu/" },
+      { text: "Studying CS at USC", href: "https://www.cs.usc.edu/" },
       ", where I spend most of my time in product, engineering and design. Currently I work at ",
       { text: "Ramp", href: "https://www.ramp.com/" },
       ", across Applied AI, Integrations and Procurement.",
