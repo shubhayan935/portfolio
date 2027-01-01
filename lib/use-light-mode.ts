@@ -6,7 +6,10 @@ export function useLightMode() {
   const [light, setLight] = useState(false)
 
   useEffect(() => {
-    const enabled = localStorage.getItem("theme") === "light"
+    let enabled = false
+    try {
+      enabled = localStorage.getItem("theme") === "light"
+    } catch {}
     document.documentElement.classList.toggle("light", enabled)
     setLight(enabled)
 
@@ -22,7 +25,9 @@ export function useLightMode() {
 
   const setLightMode = (next: boolean) => {
     document.documentElement.classList.toggle("light", next)
-    localStorage.setItem("theme", next ? "light" : "dark")
+    try {
+      localStorage.setItem("theme", next ? "light" : "dark")
+    } catch {}
     setLight(next)
   }
 
