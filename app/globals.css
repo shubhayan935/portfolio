@@ -471,23 +471,23 @@ html.theme-animating .voxel-card {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  height: 112px;
+  height: 128px;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--theme-bg) 82%, transparent),
-    color-mix(in srgb, var(--theme-bg) 54%, transparent) 58%,
+    color-mix(in srgb, var(--theme-bg) 94%, transparent),
+    color-mix(in srgb, var(--theme-bg) 72%, transparent) 62%,
     transparent
   );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
 }
 
 @media (max-width: 639px) {
   .site-header-backdrop {
-    height: 132px;
+    height: 148px;
   }
 }
 
