@@ -7,6 +7,7 @@ import { AudioEngine } from "./audio"
 import { MiniPlayer, Player } from "./Player"
 import type { Club, ShotName } from "./club/club"
 import Article from "./Article"
+import ThemeToggle from "@/components/ThemeToggle"
 
 const ClubCanvas = dynamic(() => import("./ClubCanvas"), { ssr: false })
 
@@ -72,14 +73,17 @@ export default function JdawginatorPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <nav className="fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-black/85 px-5 py-4 backdrop-blur-md md:bg-transparent md:px-8 md:backdrop-blur-none">
+      <nav className="jd-nav fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-black/85 px-5 py-4 backdrop-blur-md md:bg-transparent md:px-8 md:backdrop-blur-none">
         <Link href="/" className="font-garnett text-lg text-white/90 transition-colors hover:text-white">Shubhayan Srivastava</Link>
-        <Link href="/#writing" className="text-xs uppercase tracking-[0.16em] text-white/60 transition-colors hover:text-white">Writing</Link>
+        <div className="flex items-center gap-3">
+          <Link href="/#writing" className="text-xs uppercase tracking-[0.16em] text-white/60 transition-colors hover:text-white">Writing</Link>
+          <ThemeToggle />
+        </div>
       </nav>
 
       <header ref={headerRef} className="relative hidden h-[74svh] min-h-[480px] max-h-[680px] w-full overflow-hidden bg-[#030205] md:block">
         {engine && mobile === false && <ClubCanvas engine={engine} onReady={onReady} />}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
+        <div className="jd-hero-top pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-black/50 to-transparent" />
 
         {!playing && engine && (

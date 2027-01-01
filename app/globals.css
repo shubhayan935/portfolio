@@ -228,29 +228,29 @@
 .jd-range {
   -webkit-appearance: none;
   appearance: none;
-  background: linear-gradient(to right, rgba(255,255,255,0.9) var(--pct, 0%), rgba(255,255,255,0.18) var(--pct, 0%));
+  background: linear-gradient(to right, color-mix(in srgb, var(--theme-fg) 90%, transparent) var(--pct, 0%), color-mix(in srgb, var(--theme-fg) 18%, transparent) var(--pct, 0%));
   outline: none;
 }
-.jd-range::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: #fff; border-radius: 0; }
-.jd-range::-moz-range-thumb { width: 10px; height: 10px; background: #fff; border: none; border-radius: 0; }
-.jd-prose { color: rgba(255,255,255,0.78); font-size: 17px; line-height: 1.7; text-align: left; }
+.jd-range::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: var(--theme-fg); border-radius: 0; }
+.jd-range::-moz-range-thumb { width: 10px; height: 10px; background: var(--theme-fg); border: none; border-radius: 0; }
+.jd-prose { color: color-mix(in srgb, var(--theme-fg) 78%, transparent); font-size: 17px; line-height: 1.7; text-align: left; }
 .jd-prose p { margin: 0 0 1.25em; }
-.jd-prose h2 { font-family: var(--font-garnett), system-ui, sans-serif; font-weight: 400; font-size: 26px; color: #fff; margin: 2.4em 0 0.65em; letter-spacing: -0.01em; scroll-margin-top: 6rem; }
+.jd-prose h2 { font-family: var(--font-garnett), system-ui, sans-serif; font-weight: 400; font-size: 26px; color: var(--theme-fg); margin: 2.4em 0 0.65em; letter-spacing: -0.01em; scroll-margin-top: 6rem; }
 @media (prefers-reduced-motion: no-preference) { html:has(.jd-prose) { scroll-behavior: smooth; } }
-.jd-prose h3 { font-family: var(--font-garnett), system-ui, sans-serif; font-weight: 400; font-size: 19px; color: rgba(255,255,255,0.94); margin: 1.75em 0 0.5em; letter-spacing: -0.01em; }
-.jd-prose strong { color: #fff; font-weight: 600; }
-.jd-prose a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.35); text-underline-offset: 3px; transition: text-decoration-color 150ms; }
-.jd-prose a:hover { text-decoration-color: #fff; }
+.jd-prose h3 { font-family: var(--font-garnett), system-ui, sans-serif; font-weight: 400; font-size: 19px; color: color-mix(in srgb, var(--theme-fg) 94%, transparent); margin: 1.75em 0 0.5em; letter-spacing: -0.01em; }
+.jd-prose strong { color: var(--theme-fg); font-weight: 600; }
+.jd-prose a { color: var(--theme-fg); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--theme-fg) 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.jd-prose a:hover { text-decoration-color: var(--theme-fg); }
 .jd-prose ul { list-style: disc; padding-left: 1.3em; margin: 0 0 1.25em; }
 .jd-prose ol { list-style: decimal; padding-left: 1.3em; margin: 0 0 1.25em; }
 .jd-prose li { margin: 0.45em 0; }
 .jd-prose pre, .jd-prose code { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace; }
-.jd-prose code { font-size: 0.84em; color: rgba(255,255,255,0.92); }
-.jd-prose .katex { font-size: 1em; color: #fff; }
+.jd-prose code { font-size: 0.84em; color: color-mix(in srgb, var(--theme-fg) 92%, transparent); }
+.jd-prose .katex { font-size: 1em; color: var(--theme-fg); }
 .jd-prose .katex * { font-family: var(--font-instrument-sans), system-ui, sans-serif !important; }
 .jd-prose .katex .mathnormal { font-style: italic; }
 .jd-prose pre code { font-size: inherit; color: inherit; }
-.jd-prose blockquote { border-left: 2px solid rgba(255,255,255,0.4); padding-left: 1.1em; margin: 1.4em 0; color: rgba(255,255,255,0.88); }
+.jd-prose blockquote { border-left: 2px solid color-mix(in srgb, var(--theme-fg) 40%, transparent); padding-left: 1.1em; margin: 1.4em 0; color: color-mix(in srgb, var(--theme-fg) 88%, transparent); }
 
 @property --theme-bg { syntax: "<color>"; inherits: true; initial-value: #000000; }
 @property --theme-fg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
@@ -387,28 +387,108 @@ body {
   color: var(--theme-fg) !important;
 }
 
-html.theme-animating .site-home [class*="bg-"],
-html.theme-animating .site-home [class*="text-"],
-html.theme-animating .site-home [class*="border-"],
-html.theme-animating .site-home [class*="fill-"],
-html.theme-animating .site-home [class*="stroke-"],
-html.theme-animating .site-home .glass-refraction,
-html.theme-animating .site-home .voxel-row,
-html.theme-animating .site-home .voxel-row-open,
-html.theme-animating .site-home .voxel-card {
+
+
+.jd-hero-top {
+  --tw-gradient-from: rgba(0, 0, 0, 0.7) !important;
+}
+
+html.light .jd-nav {
+  background-color: color-mix(in srgb, var(--theme-bg) 82%, transparent) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Monochrome utility inversion shared by every page */
+.text-white,
+.hover\:text-white:hover {
+  color: var(--theme-fg) !important;
+}
+
+.text-black {
+  color: var(--theme-bg) !important;
+}
+
+.text-white\/90 { color: color-mix(in srgb, var(--theme-fg) 90%, transparent) !important; }
+.text-white\/80,
+.hover\:text-white\/80:hover { color: color-mix(in srgb, var(--theme-fg) 80%, transparent) !important; }
+.text-white\/75 { color: color-mix(in srgb, var(--theme-fg) 75%, transparent) !important; }
+.text-white\/70 { color: color-mix(in srgb, var(--theme-fg) 70%, transparent) !important; }
+.text-white\/65 { color: color-mix(in srgb, var(--theme-fg) 65%, transparent) !important; }
+.text-white\/60 { color: color-mix(in srgb, var(--theme-fg) 60%, transparent) !important; }
+.text-white\/55 { color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important; }
+.text-white\/50 { color: color-mix(in srgb, var(--theme-fg) 50%, transparent) !important; }
+.text-white\/45 { color: color-mix(in srgb, var(--theme-fg) 45%, transparent) !important; }
+.text-white\/40 { color: color-mix(in srgb, var(--theme-fg) 40%, transparent) !important; }
+.text-white\/30 { color: color-mix(in srgb, var(--theme-fg) 30%, transparent) !important; }
+
+.bg-black { background-color: var(--theme-bg) !important; }
+.bg-white { background-color: var(--theme-fg) !important; }
+.bg-black\/85 { background-color: color-mix(in srgb, var(--theme-bg) 85%, transparent) !important; }
+.bg-black\/70 { background-color: color-mix(in srgb, var(--theme-bg) 70%, transparent) !important; }
+.bg-black\/60 { background-color: color-mix(in srgb, var(--theme-bg) 60%, transparent) !important; }
+.bg-black\/55 { background-color: color-mix(in srgb, var(--theme-bg) 55%, transparent) !important; }
+.bg-black\/50 { background-color: color-mix(in srgb, var(--theme-bg) 50%, transparent) !important; }
+.bg-black\/45 { background-color: color-mix(in srgb, var(--theme-bg) 45%, transparent) !important; }
+.bg-black\/40 { background-color: color-mix(in srgb, var(--theme-bg) 40%, transparent) !important; }
+.bg-neutral-950\/95 { background-color: color-mix(in srgb, var(--theme-bg) 95%, transparent) !important; }
+.bg-white\/80 { background-color: color-mix(in srgb, var(--theme-fg) 80%, transparent) !important; }
+.bg-white\/70 { background-color: color-mix(in srgb, var(--theme-fg) 70%, transparent) !important; }
+.bg-white\/40 { background-color: color-mix(in srgb, var(--theme-fg) 40%, transparent) !important; }
+.bg-white\/10 { background-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important; }
+.bg-white\/\[0\.03\] { background-color: color-mix(in srgb, var(--theme-fg) 3%, transparent) !important; }
+
+.border-white,
+.hover\:border-white:hover {
+  border-color: var(--theme-fg) !important;
+}
+.border-white\/60,
+.hover\:border-white\/60:hover { border-color: color-mix(in srgb, var(--theme-fg) 60%, transparent) !important; }
+.border-white\/50,
+.hover\:border-white\/50:hover { border-color: color-mix(in srgb, var(--theme-fg) 50%, transparent) !important; }
+.border-white\/25 { border-color: color-mix(in srgb, var(--theme-fg) 25%, transparent) !important; }
+.border-white\/20 { border-color: color-mix(in srgb, var(--theme-fg) 20%, transparent) !important; }
+.border-white\/15 { border-color: color-mix(in srgb, var(--theme-fg) 15%, transparent) !important; }
+.border-white\/10 { border-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important; }
+
+.from-black { --tw-gradient-from: var(--theme-bg) !important; }
+.from-black\/70 { --tw-gradient-from: color-mix(in srgb, var(--theme-bg) 70%, transparent) !important; }
+.via-black\/50 { --tw-gradient-via: color-mix(in srgb, var(--theme-bg) 50%, transparent) !important; }
+
+html.theme-animating [class*="bg-"],
+html.theme-animating [class*="text-"],
+html.theme-animating [class*="border-"],
+html.theme-animating [class*="fill-"],
+html.theme-animating [class*="stroke-"],
+html.theme-animating .glass-refraction,
+html.theme-animating .voxel-row,
+html.theme-animating .voxel-row-open,
+html.theme-animating .voxel-card {
   transition: none;
 }
 
-.site-header {
-  transition: padding 240ms cubic-bezier(0.4, 0, 0.2, 1), width 240ms cubic-bezier(0.4, 0, 0.2, 1);
+.site-header-backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 112px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--theme-bg) 82%, transparent),
+    color-mix(in srgb, var(--theme-bg) 54%, transparent) 58%,
+    transparent
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
 }
 
-.site-home .site-header-content {
-  transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1), padding 240ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.site-home .site-header-title {
-  transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+@media (max-width: 639px) {
+  .site-header-backdrop {
+    height: 132px;
+  }
 }
 
 .site-home .voxel-card {
