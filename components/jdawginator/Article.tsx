@@ -617,7 +617,7 @@ export default function Article() {
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">
               Acknowledgements
             </span>
-            <p className="mt-2 !text-[14px] !text-white/55">
+            <p className="mt-2 !text-[14px] text-white/55">
               Shoutout to{" "}
               <a
                 href="https://www.linkedin.com/in/davidhanusc/"

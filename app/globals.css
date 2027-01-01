@@ -429,12 +429,10 @@ html.light .jd-prose svg [stroke="#fb7185"] { stroke: #be123c; }
 }
 
 /* Important monochrome utilities shared by every page */
-.\!text-white\/55 {
-  color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important;
-}
-
-.\!border-white {
-  border-color: var(--theme-fg) !important;
+@layer utilities {
+  .\!border-white {
+    border-color: var(--theme-fg) !important;
+  }
 }
 
 .divide-white\/10 > :not(:last-child) {
