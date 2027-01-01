@@ -1,6 +1,5 @@
 import React from "react"
-import * as AccordionPrimitive from "@radix-ui/react-accordion"
-import { Accordion, AccordionContent, AccordionItem } from "@/components/ui/accordion"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { motion } from "framer-motion"
 import { useState } from "react"
 import Image from "next/image"
@@ -45,26 +44,28 @@ export default function Experience() {
           return (
             <React.Fragment key={experience.id}>
             <motion.div
-              className="relative py-2 transition-all duration-200"
+              className="relative py-2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: "easeOut", delay: index * 0.05 }}
             >
               
             
-            <AccordionItem value={experience.id} className={`transition-all duration-200 py-2`}>
-              <AccordionPrimitive.Header className="flex items-center justify-between w-full">
-                <span className="flex items-center gap-4 min-w-0">
-                  <span className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
-                    <Image src={experience.logo} width={48} height={48} alt={`${experience.company} logo`} className="rounded-none" />
-                  </span>
-                  <AccordionPrimitive.Trigger className="group/company cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                    <span className="block text-lg font-normal text-white font-garnett group-hover/company:underline">{experience.company}</span>
-                    <span className="block text-gray-400 group-hover/company:underline">{experience.position}</span>
-                  </AccordionPrimitive.Trigger>
-                </span>
-                <span className="text-gray-400 text-sm shrink-0 pl-4">{experience.period}</span>
-              </AccordionPrimitive.Header>
+            <AccordionItem value={experience.id} className="py-2">
+              <AccordionTrigger className="group/company px-0 py-0 hover:no-underline relative z-10 cursor-pointer">
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+                      <Image src={experience.logo} width={48} height={48} alt={`${experience.company} logo`} className="rounded-none" />
+                    </div>
+                    <div className="text-left">
+                      <h3 className="text-lg font-normal text-white font-garnett group-hover/company:underline">{experience.company}</h3>
+                      <p className="text-gray-400 group-hover/company:underline">{experience.position}</p>
+                    </div>
+                  </div>
+                  <span className="text-gray-400 text-sm shrink-0 pl-4">{experience.period}</span>
+                </div>
+              </AccordionTrigger>
               <AccordionContent className="px-0 pt-6 pb-0 relative z-10">
                 <p className="text-gray-300 text-[15px]">
                   {typeof experience.description === "string"

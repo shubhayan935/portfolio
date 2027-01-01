@@ -459,6 +459,7 @@ body:has(.jd-theme-dark),
 .from-black\/70 { --tw-gradient-from: color-mix(in srgb, var(--theme-bg) 70%, transparent) !important; }
 .via-black\/50 { --tw-gradient-via: color-mix(in srgb, var(--theme-bg) 50%, transparent) !important; }
 
+html.theme-animating [class*="transition"],
 html.theme-animating [class*="bg-"],
 html.theme-animating [class*="text-"],
 html.theme-animating [class*="border-"],
@@ -478,8 +479,8 @@ html.theme-animating .voxel-card {
   background: var(--theme-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 160px);
-  -webkit-mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 160px);
+  mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
 }
 
 @media (max-width: 639px) {
