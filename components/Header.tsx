@@ -19,7 +19,7 @@ export default function Header() {
 
   return (
     <motion.header 
-      className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-500 ease-out px-20 md:w-[800px] ${
+      className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-500 ease-out w-[calc(100vw-1rem)] px-0 md:w-[800px] md:px-20 ${
         isScrolled
           ? 'py-0'
           : 'py-4'
@@ -44,15 +44,15 @@ export default function Header() {
           </>
         )}
 
-        <div className={`relative flex justify-between items-center transition-all duration-300 ${
+        <div className={`relative flex flex-col sm:flex-row justify-between items-center gap-1 sm:gap-0 transition-all duration-300 ${
           isScrolled ? 'scale-95 p-2' : 'scale-100'
         }`}>
           <h1 className={`font-medium transition-all duration-300 ${
-            isScrolled ? 'text-2xl' : 'text-3xl'
+            isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
           }`}>
             Shubhayan Srivastava
           </h1>
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3">
             <ThemeToggle />
             <a href="https://github.com/shubhayan935" target="_blank" rel="noopener noreferrer">
               <Button variant="ghost" size="icon" className="cursor-pointer hover:bg-white/10 hover:text-white transition-colors duration-200">
