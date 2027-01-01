@@ -421,6 +421,13 @@ html.light .jd-prose svg [stroke="#38bdf8"] { stroke: #0369a1; }
 html.light .jd-prose svg [fill="#fb7185"] { fill: #be123c; }
 html.light .jd-prose svg [stroke="#fb7185"] { stroke: #be123c; }
 
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  html.light .jd-hero-bottom {
+    height: 30rem;
+  }
+}
+
 /* Important monochrome utilities shared by every page */
 .\!text-white\/55 {
   color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important;

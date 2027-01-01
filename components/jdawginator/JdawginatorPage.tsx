@@ -84,7 +84,7 @@ export default function JdawginatorPage() {
       <header ref={headerRef} className="relative hidden h-[74svh] min-h-[480px] max-h-[680px] w-full overflow-hidden bg-[#030205] md:block">
         {engine && mobile === false && <ClubCanvas engine={engine} onReady={onReady} />}
         <div className="jd-hero-top pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-black/50 to-transparent" />
+        <div className="jd-hero-bottom pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-black/50 to-transparent" />
 
         {!playing && engine && (
           <button
