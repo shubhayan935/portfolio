@@ -37,7 +37,7 @@ export default function Experience() {
         type="single" 
         collapsible 
         className="space-y-0"
-        value={openItem}
+        value={openItem ?? ""}
         onValueChange={setOpenItem}
       >
         {experienceData.map((experience, index) => {
