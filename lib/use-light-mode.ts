@@ -1,0 +1,30 @@
+"use client"
+
+import { useEffect, useState } from "react"
+
+export function useLightMode() {
+  const [light, setLight] = useState(false)
+
+  useEffect(() => {
+    const enabled = localStorage.getItem("theme") === "light"
+    document.documentElement.classList.toggle("light", enabled)
+    setLight(enabled)
+
+    const observer = new MutationObserver(() => {
+      setLight(document.documentElement.classList.contains("light"))
+    })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  const setLightMode = (next: boolean) => {
+    document.documentElement.classList.toggle("light", next)
+    localStorage.setItem("theme", next ? "light" : "dark")
+    setLight(next)
+  }
+
+  return [light, setLightMode] as const
+}

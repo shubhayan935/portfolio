@@ -107,9 +107,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${garnett.variable} ${instrumentSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${garnett.variable} ${instrumentSans.variable}`}>
       <Analytics />
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch{}`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

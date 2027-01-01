@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
+import ThemeToggle from "@/components/ThemeToggle"
 
 
 export default function Header() {
@@ -52,6 +53,7 @@ export default function Header() {
             Shubhayan Srivastava
           </h1>
           <div className="flex gap-3">
+            <ThemeToggle />
             <a href="https://github.com/shubhayan935" target="_blank" rel="noopener noreferrer">
               <Button variant="ghost" size="icon" className="cursor-pointer hover:bg-white/10 hover:text-white transition-colors duration-200">
                 <svg className="size-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
