@@ -257,135 +257,135 @@
 /* Light-mode mock for the homepage. The default dark theme remains unchanged. */
 html.light {
   color-scheme: light;
-  background: #f4f0e8;
+  background: #fafafa;
 }
 
 html.light body {
-  background: #f4f0e8 !important;
-  color: #171812 !important;
+  background: #fafafa !important;
+  color: #111111 !important;
 }
 
 html.light .site-home {
-  background: #f4f0e8 !important;
-  color: #171812 !important;
+  background: #fafafa !important;
+  color: #111111 !important;
 }
 
 html.light .site-home .bg-black {
-  background-color: #f4f0e8 !important;
+  background-color: #fafafa !important;
 }
 
 html.light .site-home .text-white,
 html.light .site-home .group-hover\:text-white,
 html.light .site-home .hover\:text-white:hover {
-  color: #171812 !important;
+  color: #111111 !important;
 }
 
 html.light .site-home .text-white\/70 {
-  color: rgb(23 24 18 / 0.68) !important;
+  color: rgb(17 17 17 / 0.68) !important;
 }
 
 html.light .site-home .text-gray-200 {
-  color: #31342d !important;
+  color: #2f2f2f !important;
 }
 
 html.light .site-home .text-gray-300 {
-  color: #494d44 !important;
+  color: #525252 !important;
 }
 
 html.light .site-home .text-gray-400 {
-  color: #686c61 !important;
+  color: #737373 !important;
 }
 
 html.light .site-home .text-blue-400 {
-  color: #255fbe !important;
+  color: #2563eb !important;
 }
 
 html.light .site-home .border-gray-400 {
-  border-color: #8f9385 !important;
+  border-color: #a3a3a3 !important;
 }
 
 html.light .site-home .border-white,
 html.light .site-home .hover\:border-white:hover {
-  border-color: #171812 !important;
+  border-color: #111111 !important;
 }
 
 html.light .site-home .border-white\/10 {
-  border-color: rgb(23 24 18 / 0.12) !important;
+  border-color: rgb(17 17 17 / 0.12) !important;
 }
 
 html.light .site-home .border-white\/15 {
-  border-color: rgb(23 24 18 / 0.16) !important;
+  border-color: rgb(17 17 17 / 0.16) !important;
 }
 
 html.light .site-home .hover\:border-white\/30:hover {
-  border-color: rgb(23 24 18 / 0.28) !important;
+  border-color: rgb(17 17 17 / 0.28) !important;
 }
 
 html.light .site-home .bg-white\/5 {
-  background-color: rgb(23 24 18 / 0.045) !important;
+  background-color: rgb(17 17 17 / 0.045) !important;
 }
 
 html.light .site-home .bg-white\/10,
 html.light .site-home .hover\:bg-white\/10:hover {
-  background-color: rgb(255 253 247 / 0.72) !important;
+  background-color: rgb(255 255 255 / 0.78) !important;
 }
 
 html.light .site-home .bg-white\/15 {
-  background-color: rgb(23 24 18 / 0.09) !important;
+  background-color: rgb(17 17 17 / 0.09) !important;
 }
 
 html.light .site-home .via-gray-700 {
-  --tw-gradient-via-color: #b8b7aa !important;
+  --tw-gradient-via: #d4d4d4 !important;
 }
 
 html.light .site-home .via-white\/15 {
-  --tw-gradient-via-color: rgb(23 24 18 / 0.055) !important;
+  --tw-gradient-via: rgb(17 17 17 / 0.045) !important;
 }
 
 html.light .site-home .via-white\/20 {
-  --tw-gradient-via-color: rgb(23 24 18 / 0.12) !important;
+  --tw-gradient-via: rgb(17 17 17 / 0.10) !important;
 }
 
 html.light .site-home .bg-\[\#0b0c0f\] {
-  background-color: #fffdf7 !important;
+  background-color: #ffffff !important;
 }
 
 html.light .site-home .border-\[\#2b2f38\] {
-  border-color: #d5d0c3 !important;
+  border-color: #e5e5e5 !important;
 }
 
 html.light .site-home .glass-refraction {
   background-image:
-    radial-gradient(120px 80px at 10% 20%, rgba(23, 24, 18, 0.08), transparent 60%),
-    radial-gradient(120px 80px at 80% 60%, rgba(23, 24, 18, 0.05), transparent 60%);
+    radial-gradient(120px 80px at 10% 20%, rgba(17, 17, 17, 0.08), transparent 60%),
+    radial-gradient(120px 80px at 80% 60%, rgba(17, 17, 17, 0.05), transparent 60%);
   mix-blend-mode: multiply;
   opacity: 0.35;
 }
 
 html.light .site-home .shimmer-card::before {
-  background: linear-gradient(135deg, transparent, rgba(23, 24, 18, 0.06), transparent);
+  background: linear-gradient(135deg, transparent, rgba(17, 17, 17, 0.06), transparent);
 }
 
 html.light .site-home .voxel-card {
-  border-color: #d5d0c3 !important;
-  box-shadow: 6px 6px 0 0 #c8c0ae;
+  border-color: #e5e5e5 !important;
+  box-shadow: 6px 6px 0 0 #e0e0e0;
 }
 
 html.light .site-home .voxel-card:hover {
-  border-color: #8e9185 !important;
-  box-shadow: 9px 9px 0 0 #d8d1c0;
+  border-color: #a3a3a3 !important;
+  box-shadow: 9px 9px 0 0 #e5e5e5;
 }
 
 html.light .site-home .voxel-row:hover {
-  border-color: #d5d0c3;
+  border-color: #e5e5e5;
 }
 
 html.light .site-home .voxel-row-open {
-  background: #fffdf7;
-  border-color: #d5d0c3;
-  box-shadow: 6px 6px 0 0 #c8c0ae;
+  background: #ffffff;
+  border-color: #e5e5e5;
+  box-shadow: 6px 6px 0 0 #e0e0e0;
 }
 
 html.light .site-home .text-primary-foreground {
-  color: #31342d !important;
+  color: #2f2f2f !important;
 }
