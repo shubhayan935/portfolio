@@ -194,7 +194,7 @@
 .voxel-card {
   border-radius: 0 !important;
   border: 2px solid var(--theme-card-border) !important;
-  box-shadow: 6px 6px 0 0 var(--theme-card-shadow);
+  box-shadow: none;
   transition: transform 150ms steps(3), box-shadow 150ms steps(3), border-color 150ms;
 }
 .voxel-card:hover {
@@ -202,17 +202,14 @@
   border-color: var(--theme-card-border-hover) !important;
   box-shadow: 9px 9px 0 0 var(--theme-card-shadow-hover);
 }
-.voxel-row {
-  border: 2px solid transparent;
+.voxel-tool {
+  --tool-shadow: #1a1d23;
+  box-shadow: none;
 }
-.voxel-row:hover {
-  border-color: var(--theme-card-border);
+.voxel-tool:hover {
+  box-shadow: 3px 3px 0 0 var(--tool-shadow);
 }
-.voxel-row-open {
-  background: var(--theme-card-bg);
-  border-color: var(--theme-card-border);
-  box-shadow: 6px 6px 0 0 var(--theme-card-shadow);
-}
+
 @keyframes voxel-drop {
   from { transform: translateY(-40px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -468,8 +465,6 @@ html.theme-animating [class*="border-"],
 html.theme-animating [class*="fill-"],
 html.theme-animating [class*="stroke-"],
 html.theme-animating .glass-refraction,
-html.theme-animating .voxel-row,
-html.theme-animating .voxel-row-open,
 html.theme-animating .voxel-card {
   transition: none;
 }
@@ -480,7 +475,7 @@ html.theme-animating .voxel-card {
   z-index: 40;
   height: 160px;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 88px, transparent 160px);
+  background: var(--theme-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 160px);
@@ -490,7 +485,6 @@ html.theme-animating .voxel-card {
 @media (max-width: 639px) {
   .site-header-backdrop {
     height: 200px;
-    background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 128px, transparent 200px);
     mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
     -webkit-mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
   }
