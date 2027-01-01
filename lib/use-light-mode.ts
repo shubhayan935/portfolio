@@ -10,9 +10,18 @@ function writeThemeCookie(theme: "light" | "dark") {
   document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`
 }
 
+let themeAnimationTimeout: ReturnType<typeof setTimeout> | undefined
+
 function transitionTheme(next: boolean) {
-  document.documentElement.classList.toggle("light", next)
+  const root = document.documentElement
+  if (themeAnimationTimeout) clearTimeout(themeAnimationTimeout)
+  root.classList.add("theme-animating")
+  root.classList.toggle("light", next)
   writeThemeCookie(next ? "light" : "dark")
+  themeAnimationTimeout = setTimeout(() => {
+    root.classList.remove("theme-animating")
+    themeAnimationTimeout = undefined
+  }, 260)
 }
 
 export function useLightMode() {
