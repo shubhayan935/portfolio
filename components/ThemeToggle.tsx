@@ -15,10 +15,11 @@ export default function ThemeToggle() {
       size="icon"
       onClick={toggleTheme}
       className="cursor-pointer hover:bg-white/10 hover:text-white transition-colors duration-200"
-      aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
-      title={light ? "Switch to dark mode" : "Switch to light mode"}
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
     >
-      {light ? <Moon className="size-4" /> : <Sun className="size-4" />}
+      <Moon className="size-4 theme-icon-light" />
+      <Sun className="size-4 theme-icon-dark" />
     </Button>
   )
 }

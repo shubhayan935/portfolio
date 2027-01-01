@@ -10,6 +10,11 @@ function writeThemeCookie(theme: "light" | "dark") {
   document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`
 }
 
+function transitionTheme(next: boolean) {
+  document.documentElement.classList.toggle("light", next)
+  writeThemeCookie(next ? "light" : "dark")
+}
+
 export function useLightMode() {
   const [light, setLight] = useState(true)
 
@@ -31,8 +36,7 @@ export function useLightMode() {
   }, [])
 
   const setLightMode = (next: boolean) => {
-    document.documentElement.classList.toggle("light", next)
-    writeThemeCookie(next ? "light" : "dark")
+    transitionTheme(next)
     setLight(next)
   }
 

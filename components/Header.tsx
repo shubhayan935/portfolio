@@ -10,16 +10,34 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+    let frame = 0
+
+    const updateScrolled = () => {
+      setIsScrolled((previous) => {
+        const next = window.scrollY > 50
+        return previous === next ? previous : next
+      })
     }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+
+    const handleScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        updateScrolled()
+      })
+    }
+
+    updateScrolled()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   return (
     <motion.header 
-      className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-500 ease-out w-[calc(100vw-1rem)] px-0 md:w-[800px] md:px-20 ${
+      className={`site-header fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[calc(100vw-1rem)] px-0 md:w-[800px] md:px-20 ${
         isScrolled
           ? 'py-0'
           : 'py-4'
@@ -28,9 +46,9 @@ export default function Header() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <div className={`relative transition-all duration-200 ease-out font-garnett ${
+      <div className={`relative font-garnett ${
         isScrolled 
-          ? 'backdrop-blur-xl backdrop-saturate-150 backdrop-contrast-125 bg-white/10 rounded-none shadow-2xl px-0'
+          ? 'backdrop-blur-md backdrop-saturate-150 bg-white/10 rounded-none shadow-xl px-0'
           : 'bg-black px-0'
       }`}>
         {isScrolled && (
@@ -44,11 +62,11 @@ export default function Header() {
           </>
         )}
 
-        <div className={`relative flex flex-col sm:flex-row justify-between items-center gap-1 sm:gap-0 transition-all duration-300 ${
+        <div className={`site-header-content relative flex flex-col sm:flex-row justify-between items-center gap-1 sm:gap-0 ${
           isScrolled ? 'scale-95 p-2' : 'scale-100'
         }`}>
-          <h1 className={`font-medium transition-all duration-300 ${
-            isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
+          <h1 className={`site-header-title font-medium origin-left text-2xl sm:text-3xl ${
+            isScrolled ? 'scale-90' : 'scale-100'
           }`}>
             Shubhayan Srivastava
           </h1>
