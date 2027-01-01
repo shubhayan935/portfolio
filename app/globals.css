@@ -254,7 +254,13 @@
 .jd-prose pre code { font-size: inherit; color: inherit; }
 .jd-prose blockquote { border-left: 2px solid rgba(255,255,255,0.4); padding-left: 1.1em; margin: 1.4em 0; color: rgba(255,255,255,0.88); }
 
-/* Light-mode mock for the homepage. The default dark theme remains unchanged. */
+html,
+body,
+.site-home {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+/* Light-mode mock for the homepage. */
 html.light {
   color-scheme: light;
   background: #fafafa;

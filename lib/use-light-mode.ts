@@ -2,14 +2,21 @@
 
 import { useEffect, useState } from "react"
 
+function readThemeCookie() {
+  return document.cookie.match(/(?:^|; *)theme=(light|dark)(?:;|$)/)?.[1]
+}
+
+function writeThemeCookie(theme: "light" | "dark") {
+  document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`
+}
+
 export function useLightMode() {
-  const [light, setLight] = useState(false)
+  const [light, setLight] = useState(true)
 
   useEffect(() => {
-    let enabled = false
-    try {
-      enabled = localStorage.getItem("theme") === "light"
-    } catch {}
+    const stored = readThemeCookie()
+    const enabled = stored !== "dark"
+    if (!stored) writeThemeCookie("light")
     document.documentElement.classList.toggle("light", enabled)
     setLight(enabled)
 
@@ -25,9 +32,7 @@ export function useLightMode() {
 
   const setLightMode = (next: boolean) => {
     document.documentElement.classList.toggle("light", next)
-    try {
-      localStorage.setItem("theme", next ? "light" : "dark")
-    } catch {}
+    writeThemeCookie(next ? "light" : "dark")
     setLight(next)
   }
 

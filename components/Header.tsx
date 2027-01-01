@@ -28,7 +28,7 @@ export default function Header() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <div className={`relative transition-all duration-500 ease-out font-garnett ${
+      <div className={`relative transition-all duration-200 ease-out font-garnett ${
         isScrolled 
           ? 'backdrop-blur-xl backdrop-saturate-150 backdrop-contrast-125 bg-white/10 rounded-none shadow-2xl px-0'
           : 'bg-black px-0'

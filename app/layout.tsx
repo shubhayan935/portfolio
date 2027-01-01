@@ -112,7 +112,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch{}`,
+            __html: `try{var match=document.cookie.match(/(?:^|; *)theme=(light|dark)(?:;|$)/);if(!match||match[1]==="light")document.documentElement.classList.add("light")}catch{document.documentElement.classList.add("light")}`,
           }}
         />
         <script
