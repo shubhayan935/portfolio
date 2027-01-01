@@ -478,21 +478,21 @@ html.theme-animating .voxel-card {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  height: 136px;
+  height: 160px;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 88px, transparent 136px);
+  background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 88px, transparent 160px);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 136px);
-  -webkit-mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 136px);
+  mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 160px);
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 88px, transparent 160px);
 }
 
 @media (max-width: 639px) {
   .site-header-backdrop {
-    height: 176px;
-    background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 128px, transparent 176px);
-    mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 176px);
-    -webkit-mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 176px);
+    height: 200px;
+    background: linear-gradient(to bottom, var(--theme-bg) 0, var(--theme-bg) 128px, transparent 200px);
+    mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
+    -webkit-mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
   }
 }
 
