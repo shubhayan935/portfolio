@@ -399,6 +399,20 @@ html.light .jd-nav {
   -webkit-backdrop-filter: blur(14px);
 }
 
+
+/* Important monochrome utilities shared by every page */
+.\!text-white\/55 {
+  color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important;
+}
+
+.\!border-white {
+  border-color: var(--theme-fg) !important;
+}
+
+.divide-white\/10 > :not(:last-child) {
+  border-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important;
+}
+
 /* Monochrome utility inversion shared by every page */
 .text-white,
 .hover\:text-white:hover {
