@@ -71,7 +71,7 @@ export default function JdawginatorPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="jd-theme-dark min-h-screen bg-black text-white">
       <nav className="fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-black/85 px-5 py-4 backdrop-blur-md md:bg-transparent md:px-8 md:backdrop-blur-none">
         <Link href="/" className="font-garnett text-lg text-white/90 transition-colors hover:text-white">Shubhayan Srivastava</Link>
         <Link href="/#writing" className="text-xs uppercase tracking-[0.16em] text-white/60 transition-colors hover:text-white">Writing</Link>

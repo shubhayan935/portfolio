@@ -137,11 +137,9 @@
   inset: 0;
   border-radius: inherit;
   background-image:
-    radial-gradient(120px 80px at 10% 20%, rgba(255,255,255,0.18), transparent 60%),
-    radial-gradient(120px 80px at 80% 60%, rgba(255,255,255,0.12), transparent 60%);
-  mix-blend-mode: overlay;
-  opacity: 0.5;
-  animation: glassWave 12s linear infinite;
+    radial-gradient(120px 80px at 10% 20%, var(--theme-glass-a), transparent 60%),
+    radial-gradient(120px 80px at 80% 60%, var(--theme-glass-b), transparent 60%);
+  opacity: var(--theme-glass-opacity);
 }
 
 /* Softer variant for hover states */
@@ -180,7 +178,7 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.08), transparent);
+  background: linear-gradient(135deg, transparent, var(--theme-shimmer), transparent);
   transform: translate(-120%, -120%) rotate(20deg);
   transition: transform 0.1s;
   z-index: 1;
@@ -195,26 +193,23 @@
 /* Voxel theme */
 .voxel-card {
   border-radius: 0 !important;
-  border: 2px solid #2b2f38 !important;
-  box-shadow: 6px 6px 0 0 #1a1d23;
+  border: 2px solid var(--theme-card-border) !important;
+  box-shadow: none;
   transition: transform 150ms steps(3), box-shadow 150ms steps(3), border-color 150ms;
 }
 .voxel-card:hover {
   transform: translate(-3px, -3px);
-  border-color: #8a8f98 !important;
-  box-shadow: 9px 9px 0 0 #3d4250;
+  border-color: var(--theme-card-border-hover) !important;
+  box-shadow: 9px 9px 0 0 var(--theme-card-shadow-hover);
 }
-.voxel-row {
-  border: 2px solid transparent;
+.voxel-tool {
+  --tool-shadow: #1a1d23;
+  box-shadow: none;
 }
-.voxel-row:hover {
-  border-color: #2b2f38;
+.voxel-tool:hover {
+  box-shadow: 3px 3px 0 0 var(--tool-shadow);
 }
-.voxel-row-open {
-  background: #0b0c0f;
-  border-color: #2b2f38;
-  box-shadow: 6px 6px 0 0 #1a1d23;
-}
+
 @keyframes voxel-drop {
   from { transform: translateY(-40px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -253,3 +248,356 @@
 .jd-prose .katex .mathnormal { font-style: italic; }
 .jd-prose pre code { font-size: inherit; color: inherit; }
 .jd-prose blockquote { border-left: 2px solid rgba(255,255,255,0.4); padding-left: 1.1em; margin: 1.4em 0; color: rgba(255,255,255,0.88); }
+
+@property --theme-bg { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --theme-fg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --theme-fg-70 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.7); }
+@property --theme-fg-muted { syntax: "<color>"; inherits: true; initial-value: #e5e7eb; }
+@property --theme-fg-soft { syntax: "<color>"; inherits: true; initial-value: #d1d5db; }
+@property --theme-fg-faint { syntax: "<color>"; inherits: true; initial-value: #9ca3af; }
+@property --theme-accent { syntax: "<color>"; inherits: true; initial-value: #60a5fa; }
+@property --theme-border-neutral { syntax: "<color>"; inherits: true; initial-value: #9ca3af; }
+@property --theme-border-strong { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --theme-border-10 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.1); }
+@property --theme-border-15 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.15); }
+@property --theme-border-30 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.3); }
+@property --theme-surface-5 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.05); }
+@property --theme-surface-10 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.1); }
+@property --theme-surface-15 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.15); }
+@property --theme-divider { syntax: "<color>"; inherits: true; initial-value: #374151; }
+@property --theme-gradient-15 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.15); }
+@property --theme-gradient-20 { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.2); }
+@property --theme-card-bg { syntax: "<color>"; inherits: true; initial-value: #0b0c0f; }
+@property --theme-card-border { syntax: "<color>"; inherits: true; initial-value: #2b2f38; }
+@property --theme-card-border-hover { syntax: "<color>"; inherits: true; initial-value: #8a8f98; }
+@property --theme-card-shadow { syntax: "<color>"; inherits: true; initial-value: #1a1d23; }
+@property --theme-card-shadow-hover { syntax: "<color>"; inherits: true; initial-value: #3d4250; }
+@property --theme-glass-a { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.18); }
+@property --theme-glass-b { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.12); }
+@property --theme-glass-opacity { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+@property --theme-shimmer { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.08); }
+
+html {
+  --theme-bg: #000000;
+  --theme-fg: #ffffff;
+  --theme-fg-70: rgba(255, 255, 255, 0.7);
+  --theme-fg-muted: #e5e7eb;
+  --theme-fg-soft: #d1d5db;
+  --theme-fg-faint: #9ca3af;
+  --theme-accent: #60a5fa;
+  --theme-border-neutral: #9ca3af;
+  --theme-border-strong: #ffffff;
+  --theme-border-10: rgba(255, 255, 255, 0.1);
+  --theme-border-15: rgba(255, 255, 255, 0.15);
+  --theme-border-30: rgba(255, 255, 255, 0.3);
+  --theme-surface-5: rgba(255, 255, 255, 0.05);
+  --theme-surface-10: rgba(255, 255, 255, 0.1);
+  --theme-surface-15: rgba(255, 255, 255, 0.15);
+  --theme-divider: #374151;
+  --theme-gradient-15: rgba(255, 255, 255, 0.15);
+  --theme-gradient-20: rgba(255, 255, 255, 0.2);
+  --theme-card-bg: #0b0c0f;
+  --theme-card-border: #2b2f38;
+  --theme-card-border-hover: #8a8f98;
+  --theme-card-shadow: #1a1d23;
+  --theme-card-shadow-hover: #3d4250;
+  --theme-glass-a: rgba(255, 255, 255, 0.18);
+  --theme-glass-b: rgba(255, 255, 255, 0.12);
+  --theme-glass-opacity: 0.5;
+  --theme-shimmer: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+  background: var(--theme-bg);
+  transition:
+    --theme-bg 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-fg 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-fg-70 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-fg-muted 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-fg-soft 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-fg-faint 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-accent 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-border-neutral 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-border-strong 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-border-10 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-border-15 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-border-30 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-surface-5 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-surface-10 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-surface-15 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-divider 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-gradient-15 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-gradient-20 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-card-bg 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-card-border 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-card-border-hover 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-card-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-card-shadow-hover 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-glass-a 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-glass-b 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-glass-opacity 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    --theme-shimmer 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.light {
+  --theme-bg: #fafafa;
+  --theme-fg: #111111;
+  --theme-fg-70: rgba(17, 17, 17, 0.68);
+  --theme-fg-muted: #2f2f2f;
+  --theme-fg-soft: #525252;
+  --theme-fg-faint: #737373;
+  --theme-accent: #2563eb;
+  --theme-border-neutral: #a3a3a3;
+  --theme-border-strong: #111111;
+  --theme-border-10: rgba(17, 17, 17, 0.12);
+  --theme-border-15: rgba(17, 17, 17, 0.16);
+  --theme-border-30: rgba(17, 17, 17, 0.28);
+  --theme-surface-5: rgba(17, 17, 17, 0.045);
+  --theme-surface-10: rgba(255, 255, 255, 0.78);
+  --theme-surface-15: rgba(17, 17, 17, 0.09);
+  --theme-divider: #d4d4d4;
+  --theme-gradient-15: rgba(17, 17, 17, 0.045);
+  --theme-gradient-20: rgba(17, 17, 17, 0.1);
+  --theme-card-bg: #ffffff;
+  --theme-card-border: #e5e5e5;
+  --theme-card-border-hover: #a3a3a3;
+  --theme-card-shadow: #e0e0e0;
+  --theme-card-shadow-hover: #e5e5e5;
+  --theme-glass-a: rgba(17, 17, 17, 0.08);
+  --theme-glass-b: rgba(17, 17, 17, 0.05);
+  --theme-glass-opacity: 0.35;
+  --theme-shimmer: rgba(17, 17, 17, 0.06);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition-duration: 1ms;
+  }
+}
+
+body {
+  background: var(--theme-bg) !important;
+  color: var(--theme-fg) !important;
+}
+
+body:has(.jd-theme-dark),
+.jd-theme-dark {
+  --theme-bg: #000000;
+  --theme-fg: #ffffff;
+  color-scheme: dark;
+}
+
+.site-home {
+  background: var(--theme-bg) !important;
+  color: var(--theme-fg) !important;
+}
+
+
+/* Important monochrome utilities shared by every page */
+@layer utilities {
+  .\!border-white {
+    border-color: var(--theme-fg) !important;
+  }
+}
+
+.divide-white\/10 > :not(:last-child) {
+  border-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important;
+}
+
+/* Monochrome utility inversion shared by every page */
+.text-white,
+.hover\:text-white:hover {
+  color: var(--theme-fg) !important;
+}
+
+.text-black {
+  color: var(--theme-bg) !important;
+}
+
+.text-white\/90 { color: color-mix(in srgb, var(--theme-fg) 90%, transparent) !important; }
+.text-white\/80,
+.hover\:text-white\/80:hover { color: color-mix(in srgb, var(--theme-fg) 80%, transparent) !important; }
+.text-white\/75 { color: color-mix(in srgb, var(--theme-fg) 75%, transparent) !important; }
+.text-white\/70 { color: color-mix(in srgb, var(--theme-fg) 70%, transparent) !important; }
+.text-white\/65 { color: color-mix(in srgb, var(--theme-fg) 65%, transparent) !important; }
+.text-white\/60 { color: color-mix(in srgb, var(--theme-fg) 60%, transparent) !important; }
+.text-white\/55 { color: color-mix(in srgb, var(--theme-fg) 55%, transparent) !important; }
+.text-white\/50 { color: color-mix(in srgb, var(--theme-fg) 50%, transparent) !important; }
+.text-white\/45 { color: color-mix(in srgb, var(--theme-fg) 45%, transparent) !important; }
+.text-white\/40 { color: color-mix(in srgb, var(--theme-fg) 40%, transparent) !important; }
+.text-white\/30 { color: color-mix(in srgb, var(--theme-fg) 30%, transparent) !important; }
+
+.bg-black { background-color: var(--theme-bg) !important; }
+.bg-white { background-color: var(--theme-fg) !important; }
+.bg-black\/85 { background-color: color-mix(in srgb, var(--theme-bg) 85%, transparent) !important; }
+.bg-black\/70 { background-color: color-mix(in srgb, var(--theme-bg) 70%, transparent) !important; }
+.bg-black\/60 { background-color: color-mix(in srgb, var(--theme-bg) 60%, transparent) !important; }
+.bg-black\/55 { background-color: color-mix(in srgb, var(--theme-bg) 55%, transparent) !important; }
+.bg-black\/50 { background-color: color-mix(in srgb, var(--theme-bg) 50%, transparent) !important; }
+.bg-black\/45 { background-color: color-mix(in srgb, var(--theme-bg) 45%, transparent) !important; }
+.bg-black\/40 { background-color: color-mix(in srgb, var(--theme-bg) 40%, transparent) !important; }
+.bg-neutral-950\/95 { background-color: color-mix(in srgb, var(--theme-bg) 95%, transparent) !important; }
+.bg-white\/80 { background-color: color-mix(in srgb, var(--theme-fg) 80%, transparent) !important; }
+.bg-white\/70 { background-color: color-mix(in srgb, var(--theme-fg) 70%, transparent) !important; }
+.bg-white\/40 { background-color: color-mix(in srgb, var(--theme-fg) 40%, transparent) !important; }
+.bg-white\/10 { background-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important; }
+.bg-white\/\[0\.03\] { background-color: color-mix(in srgb, var(--theme-fg) 3%, transparent) !important; }
+
+.border-white,
+.hover\:border-white:hover {
+  border-color: var(--theme-fg) !important;
+}
+.border-white\/60,
+.hover\:border-white\/60:hover { border-color: color-mix(in srgb, var(--theme-fg) 60%, transparent) !important; }
+.border-white\/50,
+.hover\:border-white\/50:hover { border-color: color-mix(in srgb, var(--theme-fg) 50%, transparent) !important; }
+.border-white\/25 { border-color: color-mix(in srgb, var(--theme-fg) 25%, transparent) !important; }
+.border-white\/20 { border-color: color-mix(in srgb, var(--theme-fg) 20%, transparent) !important; }
+.border-white\/15 { border-color: color-mix(in srgb, var(--theme-fg) 15%, transparent) !important; }
+.border-white\/10 { border-color: color-mix(in srgb, var(--theme-fg) 10%, transparent) !important; }
+
+.from-black { --tw-gradient-from: var(--theme-bg) !important; }
+.from-black\/70 { --tw-gradient-from: color-mix(in srgb, var(--theme-bg) 70%, transparent) !important; }
+.via-black\/50 { --tw-gradient-via: color-mix(in srgb, var(--theme-bg) 50%, transparent) !important; }
+
+html.theme-animating [class*="transition"],
+html.theme-animating [class*="bg-"],
+html.theme-animating [class*="text-"],
+html.theme-animating [class*="border-"],
+html.theme-animating [class*="fill-"],
+html.theme-animating [class*="stroke-"],
+html.theme-animating .glass-refraction,
+html.theme-animating .voxel-card {
+  transition: none;
+}
+
+.site-header-backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 160px;
+  pointer-events: none;
+  background: var(--theme-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+  mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
+}
+
+html.is-scrolled .site-header-backdrop {
+  opacity: 1;
+}
+
+@media (max-width: 639px) {
+  .site-header-backdrop {
+    height: 200px;
+    mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
+    -webkit-mask-image: linear-gradient(to bottom, black 0, black 128px, transparent 200px);
+  }
+}
+
+.site-home .voxel-card {
+  transition: transform 150ms steps(3);
+}
+
+.site-home .shimmer-card::before {
+  transition: transform 100ms;
+}
+
+.theme-icon-light,
+html.light .theme-icon-dark {
+  display: none;
+}
+
+html.light .theme-icon-light {
+  display: inline-block;
+}
+
+.site-home .bg-black {
+  background-color: var(--theme-bg) !important;
+}
+
+.site-home .text-white,
+.site-home .group:hover .group-hover\:text-white,
+.site-home .hover\:text-white:hover {
+  color: var(--theme-fg) !important;
+}
+
+.site-home .text-white\/70 {
+  color: var(--theme-fg-70) !important;
+}
+
+.site-home .text-gray-200 {
+  color: var(--theme-fg-muted) !important;
+}
+
+.site-home .text-gray-300 {
+  color: var(--theme-fg-soft) !important;
+}
+
+.site-home .text-gray-400 {
+  color: var(--theme-fg-faint) !important;
+}
+
+.site-home .text-blue-400 {
+  color: var(--theme-accent) !important;
+}
+
+.site-home .border-gray-400 {
+  border-color: var(--theme-border-neutral) !important;
+}
+
+.site-home .border-white,
+.site-home .hover\:border-white:hover {
+  border-color: var(--theme-border-strong) !important;
+}
+
+.site-home .border-white\/10 {
+  border-color: var(--theme-border-10) !important;
+}
+
+.site-home .border-white\/15 {
+  border-color: var(--theme-border-15) !important;
+}
+
+.site-home .hover\:border-white\/30:hover {
+  border-color: var(--theme-border-30) !important;
+}
+
+.site-home .bg-white\/5 {
+  background-color: var(--theme-surface-5) !important;
+}
+
+.site-home .bg-white\/10,
+.site-home .hover\:bg-white\/10:hover {
+  background-color: var(--theme-surface-10) !important;
+}
+
+.site-home .bg-white\/15 {
+  background-color: var(--theme-surface-15) !important;
+}
+
+.site-home .via-gray-700 {
+  --tw-gradient-via: var(--theme-divider) !important;
+}
+
+.site-home .via-white\/15 {
+  --tw-gradient-via: var(--theme-gradient-15) !important;
+}
+
+.site-home .via-white\/20 {
+  --tw-gradient-via: var(--theme-gradient-20) !important;
+}
+
+.site-home .bg-\[\#0b0c0f\] {
+  background-color: var(--theme-card-bg) !important;
+}
+
+.site-home .border-\[\#2b2f38\] {
+  border-color: var(--theme-card-border) !important;
+}
+
+.site-home .text-primary-foreground {
+  color: var(--theme-fg-muted) !important;
+}

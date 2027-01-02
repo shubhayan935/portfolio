@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 
 const S = 14
 const C = S * 0.866
@@ -618,8 +618,8 @@ export function VoxelBuilder() {
               setTool(i)
               setErase(false)
             }}
-            className={`h-7 border-2 transition-transform ${i < PALETTE.length ? "w-7" : "px-2 text-xs text-gray-200 border-[#2b2f38]"} ${!erase && tool === i ? "!border-white -translate-y-0.5" : i < PALETTE.length ? "border-transparent" : ""}`}
-            style={i < PALETTE.length ? { background: c.color, boxShadow: `3px 3px 0 0 ${shade(c.color, 0.5)}` } : { boxShadow: "3px 3px 0 0 #1a1d23" }}
+            className={`voxel-tool h-7 border-2 transition-transform ${i < PALETTE.length ? "w-7" : "px-2 text-xs text-gray-200 border-[#2b2f38]"} ${!erase && tool === i ? "!border-white -translate-y-0.5" : i < PALETTE.length ? "border-transparent" : ""}`}
+            style={(i < PALETTE.length ? { background: c.color, "--tool-shadow": shade(c.color, 0.5) } : undefined) as CSSProperties | undefined}
           >
             {i < PALETTE.length ? null : c.name}
           </button>
@@ -635,8 +635,7 @@ export function VoxelBuilder() {
             key={b.label}
             aria-label={b.aria ?? b.label}
             onClick={b.fn}
-            className={`text-xs px-2 h-7 border-2 ${b.on ? "border-[#ff6b6b] text-[#ff6b6b]" : "border-[#2b2f38] text-gray-300 hover:border-gray-400"}`}
-            style={{ boxShadow: "3px 3px 0 0 #1a1d23" }}
+            className={`voxel-tool text-xs px-2 h-7 border-2 ${b.on ? "border-[#ff6b6b] text-[#ff6b6b]" : "border-[#2b2f38] text-gray-300 hover:border-gray-400"}`}
           >
             {b.label}
           </button>

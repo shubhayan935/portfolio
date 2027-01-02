@@ -8,6 +8,7 @@ import Projects from "@/components/Projects"
 import Footer from "@/components/Footer"
 import Writing from "@/components/Writing"
 import { motion } from "framer-motion"
+import { useLightMode } from "@/lib/use-light-mode"
 
 const fadeInUp = {
   initial: { 
@@ -31,9 +32,11 @@ const staggerContainer = {
 }
 
 export default function Home() {
+  const [light] = useLightMode()
+
   return (
-    <ClickSpark sparkColor="#ffffff" sparkCount={12} sparkRadius={25} duration={500}>
-      <div className="min-h-screen bg-black text-white relative">
+    <ClickSpark sparkColor={light ? "#171812" : "#ffffff"} sparkCount={12} sparkRadius={25} duration={500}>
+      <div className="site-home min-h-screen bg-black text-white relative">
         <a
           href="/llms.txt"
           target="_blank"
@@ -46,7 +49,7 @@ export default function Home() {
 
         {/* Main Content */}
         <motion.main 
-          className="pt-32 max-w-4xl mx-auto px-4 md:px-32"
+          className="pt-52 sm:pt-32 max-w-4xl mx-auto px-4 md:px-32"
           variants={staggerContainer}
           initial="initial"
           animate="animate"
