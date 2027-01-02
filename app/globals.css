@@ -479,8 +479,14 @@ html.theme-animating .voxel-card {
   background: var(--theme-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
   mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
   -webkit-mask-image: linear-gradient(to bottom, black 0, black 72px, transparent 160px);
+}
+
+html.is-scrolled .site-header-backdrop {
+  opacity: 1;
 }
 
 @media (max-width: 639px) {

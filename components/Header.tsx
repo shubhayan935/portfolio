@@ -1,11 +1,26 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import ThemeToggle from "@/components/ThemeToggle"
 
 export default function Header() {
+  const topSentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sentinel = topSentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      document.documentElement.classList.toggle("is-scrolled", !entry.isIntersecting)
+    })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
+      <div ref={topSentinelRef} className="absolute top-0 h-px w-px" aria-hidden="true" />
       <div className="site-header-backdrop" aria-hidden="true" />
       <header className="site-header fixed top-4 left-1/2 z-50 w-[calc(100vw-1rem)] -translate-x-1/2 px-0 py-4 md:w-[800px] md:px-20">
         <div className="relative font-garnett">
